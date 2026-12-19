@@ -8,7 +8,7 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · Arcade Safe widescreen · HD HUD · Virtual Psycho-Gun Cards**
 
-[Install RC2](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](BUILD.md)
+[Install RC2](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
 ## Give Player 2 a screen of their own
 
