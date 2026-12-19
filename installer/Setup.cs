@@ -88,7 +88,48 @@ class Setup : Form {
         }
         return Path.GetFullPath(value);
     }
+    string scannedFolder;
+    readonly bool[] automatic=new bool[3];
+    void FillDetected(int i,string value){
+        if(!automatic[i] && !String.IsNullOrWhiteSpace(field[i].Text))return;
+        field[i].Text=value ?? "";
+        automatic[i]=value!=null;
+    }
+    void DetectFiles(bool refresh){
+        string input=field[0].Text.Trim();
+        if(busy || (!refresh && input==scannedFolder))return;
+        scannedFolder=input;
+        FillDetected(1,null);
+        FillDetected(2,null);
+        try{
+            string folder=input;
+            if(File.Exists(input) && input.EndsWith(".bin.gz",StringComparison.OrdinalIgnoreCase))
+                folder=Path.GetDirectoryName(Path.GetFullPath(input));
+            if(!Directory.Exists(folder)){log.Text=CardHelp;return;}
+            string bios=Path.Combine(folder,"r27v1602f.8g");
+            if(File.Exists(bios))FillDetected(1,bios);
+            string disk=null;
+            bool multiple=false;
+            foreach(string path in Directory.EnumerateFiles(folder)){
+                if(!path.EndsWith(".chd",StringComparison.OrdinalIgnoreCase) &&
+                   !path.EndsWith(".img.gz",StringComparison.OrdinalIgnoreCase))continue;
+                if(disk!=null){multiple=true;break;}
+                disk=path;
+            }
+            if(!multiple)FillDetected(2,disk);
+            var cards=Directory.GetFiles(folder,"*CBR2*.bin.gz");
+            string message=cards.Length==1?"Program card: "+Path.GetFileName(cards[0]):
+                cards.Length==0?"No CBR2 program card found. Expected "+CardExample:
+                "Multiple CBR2 cards found. Choose a folder with only one.";
+            message+="\r\nBIOS: "+(automatic[1]?"Found r27v1602f.8g.":String.IsNullOrWhiteSpace(field[1].Text)?"Select r27v1602f.8g using Browse.":"Kept your selection.");
+            message+="\r\nDisk: "+(automatic[2]?"Found "+Path.GetFileName(disk):!String.IsNullOrWhiteSpace(field[2].Text)?"Kept your selection.":multiple?"Multiple images found. Select the matching disk using Browse.":"Select a .chd or .img.gz file using Browse.");
+            log.Text=message;
+        }catch(Exception e){
+            log.Text="Could not scan this folder. "+e.Message;
+        }
+    }
     string InstallArguments(){
+        DetectFiles(false);
         string folder=RequiredPath(0,CardHelp);
         if(File.Exists(folder)){
             string file=Path.GetFileName(folder);
@@ -114,11 +155,14 @@ class Setup : Form {
         if(i==0||i==3){
             using(var d=new FolderBrowserDialog()){
                 d.Description=i==0?"Choose the folder containing "+CardExample:"Select a parent folder. Setup will add CBR2-World.";
-                if(d.ShowDialog(this)==DialogResult.OK)field[i].Text=i==0?d.SelectedPath:Path.Combine(d.SelectedPath,"CBR2-World");
+                if(d.ShowDialog(this)==DialogResult.OK){
+                    field[i].Text=i==0?d.SelectedPath:Path.Combine(d.SelectedPath,"CBR2-World");
+                    if(i==0)DetectFiles(true);
+                }
             }
         }else using(var d=new OpenFileDialog()){
             d.Filter=i==1?"System 256 BIOS|r27v1602f.8g|All files|*.*":"CBR1-HA hard disk|*.chd;*.img.gz|Prepared CHD|*.chd|Compressed raw disk|*.img.gz";
-            if(d.ShowDialog(this)==DialogResult.OK)field[i].Text=d.FileName;
+            if(d.ShowDialog(this)==DialogResult.OK){field[i].Text=d.FileName;automatic[i]=false;}
         }
     }
     void Add(Control c,int x,int y,int w,int h,string text){
@@ -135,7 +179,7 @@ class Setup : Form {
         BackColor=Color.FromArgb(10,18,33);ForeColor=Color.White;
         Color gold=Color.FromArgb(255,195,66);
         Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC2");
-        Add(new Label(),26,62,650,26,"World Ver. B    •    Three original arcade files    •    One new destination");
+        Add(new Label(),26,62,650,26,"World Ver. B    •    Choose the card folder to find the BIOS and disk automatically.");
         string[] labels={"1. Card folder   •   Contains "+CardExample,"2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or disk.chd","4. New installation folder   •   Setup creates this folder"};
         for(int i=0;i<4;i++){
             int y=100+68*i,j=i;
@@ -143,6 +187,9 @@ class Setup : Form {
             Add(field[i]=new TextBox(),28,y+25,534,28,i==3?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CBR2-World"):"");
             Button b=new Button();Add(b,572,y+23,94,30,"Browse");b.Click+=delegate{Browse(j);};
         }
+        field[0].Leave+=delegate{DetectFiles(false);};
+        field[1].TextChanged+=delegate{automatic[1]=false;};
+        field[2].TextChanged+=delegate{automatic[2]=false;};
         Add(portable,28,372,278,28,"Portable installation");
         Add(shortcut,28,402,310,28,"Create a Start menu shortcut");
         Add(desktop,350,402,316,28,"Create a desktop shortcut");

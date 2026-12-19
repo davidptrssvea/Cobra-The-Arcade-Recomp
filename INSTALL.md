@@ -15,6 +15,10 @@ Arcade files/
     NM00021 CBR1-HA (HDD).img.gz
 ```
 
+**Quick setup** — Put all three files in the same folder and select it with **Browse** next to **Card folder**. Setup fills in the BIOS and hard disk paths automatically. Check the detected files, confirm the destination and click **Install**.
+
+Setup looks in that folder only. It recognizes the BIOS by its name and looks for one disk image. If both formats or multiple disk images are present, choose the correct image manually. Changing the card folder refreshes automatically detected paths and preserves manual selections. Setup verifies the file contents during installation.
+
 If you already have the matching `disk.chd`, use it in place of the `.img.gz` file. You need only one disk image. The BIOS and disk may also be in separate folders.
 
 | Setup field | What to select |
@@ -42,7 +46,7 @@ The supported CHD v5 is 2,093,274,714 bytes with SHA-256 `4adb9af30fb9b39cb94c97
 ## Run Setup
 
 1. Extract the release ZIP. Verify the unsigned installer against SHA256SUMS.txt using PowerShell in the extracted folder with `Get-FileHash .\Cobra-The-Arcade-Windows-Setup.exe`. Run only a copy from a trusted source.
-2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Select the card folder, BIOS and disk image.
+2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Choose the card folder, check the detected paths and browse for any missing files.
 3. Enter a **new folder name** under an existing directory. Do not create the final folder yourself. Setup will refuse to replace an existing installation.
 4. Click **Install**. Leave Setup open while it compiles both game modules and checks the files. This can take several minutes. Raw conversion takes longer. No system Python or compiler installation is needed.
 5. After completion, open **CobraLauncher.exe** in the new folder. See [README.md](README.md) for controls and virtual card setup.
