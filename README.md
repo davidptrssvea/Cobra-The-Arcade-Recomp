@@ -44,6 +44,10 @@ Want another shot at Story 5? **Practice** gives you a temporary card with **all
 
 Choose **Portable installation** to keep the game, cards, settings and shader cache together in one movable folder. Start with a Light, Balanced or High graphics preset, then fine-tune the picture in Window, Borderless or Fullscreen mode.
 
+## Support the project
+
+Enjoying Cobra The Arcade? If you'd like to help me keep testing light guns, chasing down frame drops and bringing more arcade games to PC, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sveakungen). Every contribution is optional. Thanks for playing and sharing your feedback!
+
 ## Get started
 
 Start with [INSTALL.md](INSTALL.md). Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required. Setup includes the offline disk converter. Select your CBR1-HA `.chd` or `.img.gz` file directly. No separate converter download is needed.
