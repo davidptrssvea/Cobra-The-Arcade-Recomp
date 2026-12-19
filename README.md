@@ -1,5 +1,50 @@
-# Cobra The Arcade | CBR2 World Ver. B
-**Windows x64 · Release Candidate 2 · Unofficial community project**
+# Cobra The Arcade Recomp
+
+CBR2 World Ver. B · Windows x64 · Release Candidate 2 · Unofficial community project
+
+**Our most advanced and feature-complete arcade recomp yet.**
+
+Step out of cover, line up a Psycho-Gun shot and duck back just before the return fire hits. Play at your desk with a mouse, give a friend a second screen, or build a two-gun cabinet with independent aim calibration and recoil.
+
+**4K · 144 FPS solo output · Arcade Safe widescreen · HD HUD · Virtual Psycho-Gun Cards**
+
+[Install RC2](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](BUILD.md)
+
+## Give Player 2 a screen of their own
+
+Put both views side by side on one monitor, give each player a display, or link two PCs over **LAN**. Pair two light guns, two mice or two XInput controllers. Playing with one mouse and one gamepad? There's a preset for that too. Local two-player and LAN play are in **beta**.
+
+## From a 4:3 CRT to a 4K display
+
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Arcade Safe**. Turn on **HD HUD** and RC2 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+
+In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
+
+> **RC2 in action — Story 4 at 4K**
+>
+> **144.00 FPS** average output · **13.68 ms** longest presentation interval · **0** audio buffer underruns
+>
+> Measured over 103 seconds on one PC with a warm shader cache, Low Latency and VSync. This was a targeted test of software output.
+
+## Build your own light gun cabinet
+
+- **Five gun profiles** — Sinden, Gun4IR, AimTrak, Retro Shooter and OpenFIRE, with adjustable Sinden borders and USB reconnection support.
+- **Two independent sights** — Bind and calibrate each gun separately. Adjust crosshair style, size and thickness, or hide the cursor and crosshair completely for either player.
+- **Per-player recoil tests** — Send a single pulse to P1 or P2 through MAME / HOTR using the `cobrata` identifier. Physical compatibility still needs testing across gun and recoil setups.
+- **Cabinet Mode** — Boot straight into borderless solo play with a black backdrop and your choice of exit key. Open the arcade Test Menu with **F8**, use **F9** for Service and **F10** to confirm. Select **EXIT** to save.
+- **Controller options** — Play with a gamepad or try experimental gyro aiming on a compatible controller.
+
+## Keep your unlocks and practice any story
+
+Save progress and unlocks to a **virtual Psycho-Gun Card**. Each card keeps up to **20 automatic backup versions** alongside your manual copies. Restore an earlier version into a new slot or export the whole history to take it to another PC.
+
+Want another shot at Story 5? **Practice** gives you a temporary card with **all five stories** open. Pick Cobra or Lady, jump straight into the fight and keep your regular card untouched.
+
+## Take the arcade with you
+
+Choose **Portable installation** to keep the game, cards, settings and shader cache together in one movable folder. Start with a Light, Balanced or High graphics preset, then fine-tune the picture in Window, Borderless or Fullscreen mode.
+
+## Get started
 
 Start with [INSTALL.md](INSTALL.md). Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required.
 
