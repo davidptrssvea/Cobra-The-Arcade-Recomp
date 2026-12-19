@@ -1,0 +1,59 @@
+#pragma once
+#include <cstdint>
+#include <cstring>
+
+namespace tc4 {
+struct CampaignInput {
+    unsigned previousState=0, previousCount=0;
+
+    // Called on the guest thread, once per tick. The local player precedes
+    // the camera tracks in both cabinets. Count committed shots, including
+    // automatic fire. A trigger edge, dry fire or reload is not a shot.
+    bool tick(unsigned char* ram,unsigned state,int chapter,bool next){
+        if(!state){
+            previousState=0;
+            return false;
+        }
+        auto read=[&](unsigned offset){
+            unsigned value;
+            std::memcpy(&value,ram+state+offset,sizeof(value));
+            return value;
+        };
+        // The script fingerprint only protects chapter changes. Operator settings
+        // or a different script revision must not silence an active cabinet.
+        if (chapter<=0 && (read(0x21f0)!=0x282470 || read(0x2260)-1u>=3u ||
+                          read(0x2264)-1u>=3u || read(0x2268)-1u>=2u)) {
+            previousState=0;
+            return false;
+        }
+        const unsigned count=read(0x1e0);
+        const bool shot=previousState==state && count>previousCount && count-previousCount<=4;
+        previousState=state;
+        previousCount=count;
+        if(!next || chapter<=0)return shot;
+
+        // Only the four regular weapon slots. Leave special scenes, Continue,
+        // ammo, fire cooldowns and pedal state entirely under game control.
+        const unsigned slot=read(0x1d4);
+        const unsigned flags=read(0x18c);
+        const unsigned mode=(flags>>20)&15;
+        if(slot>=4 || read(0x44)==0 || mode<1 || mode>4)return shot;
+        for(unsigned n=1;n<4;++n){
+            const unsigned choice=(slot+n)%4;
+            if(choice && !read(0x1b4+choice*4))continue;
+            // The cabinet cycles from the one-based mode, not the HUD index.
+            // Match both native encodings so a later cover press advances
+            // from the displayed slot, including after a chapter reload.
+            const unsigned selected=(flags&~0xf00000u)|((choice+1)<<20);
+            const unsigned controls=(read(0x1ac)&~0x78u)|(choice<<3);
+            std::memcpy(ram+state+0x18c,&selected,4);
+            std::memcpy(ram+state+0x1ac,&controls,4);
+            const unsigned displayTicks=30;
+            std::memcpy(ram+state+0x1d4,&choice,4);
+            std::memcpy(ram+state+0x1d8,&displayTicks,4);
+            break;
+        }
+        return shot;
+    }
+};
+}
