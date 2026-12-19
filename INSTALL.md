@@ -32,6 +32,6 @@ To uninstall, close the launcher and game, back up your progress and remove only
 
 ## Installation type
 
-Choose **Portable installation** to start with a folder beside Setup, or browse to a writable local drive. Choose a new folder name. Portable mode leaves a portable.txt reminder in that folder and never adds a Start menu shortcut. Close the launcher and game before moving the entire installation. Open CobraLauncher.exe from the new location and rebind USB devices if necessary.
+Choose **Portable installation** to start with a folder beside Setup, or browse to a writable local drive. Choose a new folder name. Portable mode leaves a portable.txt reminder in that folder and creates no shortcuts. Close the launcher and game before moving the entire installation. Open CobraLauncher.exe from the new location and rebind USB devices if necessary.
 
-Standard mode defaults to your local application folder and offers an optional Start menu shortcut. It also keeps cards and settings beside the game. If you move a standard installation, recreate its shortcut. Remove any shortcut manually when uninstalling.
+Standard mode defaults to your local application folder and lets you choose **Create a desktop shortcut**, **Create a Start menu shortcut**, both or neither. Both shortcuts open CobraLauncher.exe. Setup keeps existing shortcuts. It also keeps cards and settings beside the game. If you move a standard installation, recreate its shortcuts. Remove any shortcut manually when uninstalling.

@@ -13,12 +13,26 @@ class Setup : Form {
     TextBox log = new TextBox();
     Button install = new Button();
     bool busy;
-    CheckBox portable=new CheckBox(), shortcut=new CheckBox();
+    CheckBox portable=new CheckBox(), shortcut=new CheckBox(), desktop=new CheckBox();
     string StandardFolder { get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CBR2-World");} }
     string PortableFolder { get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"CBR2-World");} }
-    static void AddShortcut(string folder){
-        string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Cobra The Arcade RC2.lnk");
-        if(File.Exists(path))throw new IOException("Start menu shortcut already exists. The existing shortcut was kept.");
+    void CreateShortcuts(string folder){
+        if(portable.Checked)return;
+        if(shortcut.Checked)TryShortcut(folder,Environment.SpecialFolder.Programs,"Start menu");
+        if(desktop.Checked)TryShortcut(folder,Environment.SpecialFolder.DesktopDirectory,"Desktop");
+    }
+    void TryShortcut(string folder,Environment.SpecialFolder location,string label){
+        try {
+            AddShortcut(folder,Environment.GetFolderPath(location));
+            log.AppendText(label+" shortcut created."+Environment.NewLine);
+        } catch(Exception e){
+            log.AppendText(label+" shortcut skipped. "+e.Message+Environment.NewLine);
+        }
+    }
+    static void AddShortcut(string folder,string destination){
+        if(String.IsNullOrEmpty(destination)||!Directory.Exists(destination))throw new IOException("Shortcut folder unavailable.");
+        string path=Path.Combine(destination,"Cobra The Arcade RC2.lnk");
+        if(File.Exists(path))throw new IOException("An existing shortcut was kept.");
         Type type=Type.GetTypeFromProgID("WScript.Shell",true);
         object shell=Activator.CreateInstance(type);
         object link=type.InvokeMember("CreateShortcut",BindingFlags.InvokeMethod,null,shell,new object[]{path});
@@ -94,18 +108,19 @@ class Setup : Form {
             Button b=new Button();Add(b,572,y+23,94,30,"Browse");b.Click+=delegate{Browse(j);};
         }
         Add(portable,28,372,278,28,"Portable installation");
-        Add(shortcut,321,372,344,28,"Create a Start menu shortcut");
+        Add(shortcut,28,402,310,28,"Create a Start menu shortcut");
+        Add(desktop,350,402,316,28,"Create a desktop shortcut");
         var modeHint=new Label{ForeColor=Color.LightSteelBlue};
-        Add(modeHint,28,406,640,48,"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.");
+        Add(modeHint,28,436,640,48,"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.");
         portable.CheckedChanged+=delegate{
             if(field[3].Text==StandardFolder || field[3].Text==PortableFolder)
                 field[3].Text=portable.Checked?PortableFolder:StandardFolder;
-            if(portable.Checked)shortcut.Checked=false;
-            shortcut.Enabled=!portable.Checked;
+            if(portable.Checked)shortcut.Checked=desktop.Checked=false;
+            shortcut.Enabled=desktop.Enabled=!portable.Checked;
             modeHint.Text=portable.Checked?"Choose a writable folder on your drive. No shortcuts. To move the game, close it and copy the whole folder.":"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.";
         };
         log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;
-        Add(log,28,459,638,138,"Setup will build the game modules locally. Allow several minutes.");
+        Add(log,28,489,638,108,"Setup will build the game modules locally. Allow several minutes.");
         Add(install,490,615,176,46,"Install");install.BackColor=gold;install.ForeColor=BackColor;
         Add(new Label(),26,627,450,28,"Your original dumps will stay in place.");
         FormClosing+=delegate(object o,FormClosingEventArgs e){if(busy && e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
@@ -121,15 +136,12 @@ class Setup : Form {
                 install.Text="Installing...";
                 int rc=await Task.Run(()=>Run(args,s=>BeginInvoke(new Action(()=>log.AppendText(s+Environment.NewLine)))));
                 if(rc==0){
-                    if(!portable.Checked && shortcut.Checked){
-                        try{AddShortcut(Path.GetFullPath(field[3].Text.Trim()));}
-                        catch(Exception e){log.AppendText("Installed. Shortcut skipped. "+e.Message+Environment.NewLine);}
-                    }
+                    CreateShortcuts(Path.GetFullPath(field[3].Text.Trim()));
                     log.AppendText("Game folder  "+field[3].Text+Environment.NewLine);
                     busy=false;install.Text="Done";install.Enabled=true;return;}
                 log.AppendText("Installation stopped. Check INSTALL.md before retrying.\r\n");
             }catch(Exception e){log.AppendText(Environment.NewLine+e.Message+Environment.NewLine);}
-            busy=false;foreach(Control c in Controls)c.Enabled=true;shortcut.Enabled=!portable.Checked;install.Text="Install";
+            busy=false;foreach(Control c in Controls)c.Enabled=true;shortcut.Enabled=desktop.Enabled=!portable.Checked;install.Text="Install";
         };
     }
     [STAThread] static int Main(string[] args){
