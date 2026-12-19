@@ -70,14 +70,50 @@ class Setup : Form {
         } finally {Directory.Delete(dir,true);}
     }
     static string Quote(string s){
-        if(String.IsNullOrWhiteSpace(s)||s.IndexOfAny(new[]{'"','\r','\n'})>=0)throw new IOException("Fill in all four paths without quotes.");
+        if(String.IsNullOrWhiteSpace(s)||s.IndexOfAny(new[]{'"','\r','\n'})>=0)throw new IOException("Use a path without quotation marks.");
         var path=Path.GetFullPath(s.Trim());
         return "\""+path+(path.EndsWith("\\")?"\\":"")+"\"";
+    }
+    const string CardExample="NM00021 CBR2, Ver.B a026081331195a.bin.gz";
+    const string DiskExample="NM00021 CBR1-HA (HDD).img.gz";
+    const string CardHelp="Select the folder containing your original CBR2 World Ver. B program card dump.\r\nExample: "+CardExample+"\r\nKeep it compressed. The HDD and BIOS alone are insufficient. Player cards are created in the game.";
+    const string BiosHelp="Select your uncompressed 2 MiB System 256 BIOS file (r27v1602f.8g).";
+    const string DiskHelp="Select the CBR1-HA hard disk file, either "+DiskExample+" or a matching disk.chd.";
+    const string OutputHelp="Enter a new installation folder under an existing directory. Setup creates the final folder for you.";
+    string RequiredPath(int i,string help){
+        var value=field[i].Text.Trim();
+        if(value.Length==0 || value.IndexOfAny(new[]{'"','\r','\n'})>=0){
+            field[i].Focus();
+            throw new IOException(help+(value.Contains("\"")?" Remove the quotation marks.":""));
+        }
+        return Path.GetFullPath(value);
+    }
+    string InstallArguments(){
+        string folder=RequiredPath(0,CardHelp);
+        if(File.Exists(folder)){
+            string file=Path.GetFileName(folder);
+            if(file.IndexOf("CBR2",StringComparison.OrdinalIgnoreCase)<0 || !file.EndsWith(".bin.gz",StringComparison.OrdinalIgnoreCase))
+                throw new IOException(CardHelp);
+            folder=Path.GetDirectoryName(folder);
+        }
+        if(!Directory.Exists(folder))throw new IOException(CardHelp);
+        var cards=Directory.GetFiles(folder,"*CBR2*.bin.gz");
+        if(cards.Length==0)throw new IOException("No CBR2 program card found. "+CardHelp);
+        if(cards.Length>1)throw new IOException("Multiple CBR2 program cards found. Choose a folder with just one matching file, for example "+CardExample);
+        field[0].Text=folder;
+        string bios=RequiredPath(1,BiosHelp);
+        if(!File.Exists(bios) || new FileInfo(bios).Length!=2097152)throw new IOException(BiosHelp);
+        string disk=RequiredPath(2,DiskHelp);
+        bool chd=disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase);
+        if(!File.Exists(disk) || (!chd && !disk.EndsWith(".img.gz",StringComparison.OrdinalIgnoreCase)))throw new IOException(DiskHelp);
+        string output=RequiredPath(3,OutputHelp);
+        if(Directory.Exists(output)||File.Exists(output)||!Directory.Exists(Path.GetDirectoryName(output)))throw new IOException(OutputHelp);
+        return "install.py --dump "+Quote(folder)+" --bios "+Quote(bios)+" --output "+Quote(output)+(chd?" --chd ":" --raw ")+Quote(disk)+(portable.Checked?" --portable":"");
     }
     void Browse(int i){
         if(i==0||i==3){
             using(var d=new FolderBrowserDialog()){
-                d.Description=i==0?"Select the folder with your CBR2 .bin.gz card":"Select a parent folder. Setup will add CBR2-World.";
+                d.Description=i==0?"Choose the folder containing "+CardExample:"Select a parent folder. Setup will add CBR2-World.";
                 if(d.ShowDialog(this)==DialogResult.OK)field[i].Text=i==0?d.SelectedPath:Path.Combine(d.SelectedPath,"CBR2-World");
             }
         }else using(var d=new OpenFileDialog()){
@@ -99,8 +135,8 @@ class Setup : Form {
         BackColor=Color.FromArgb(10,18,33);ForeColor=Color.White;
         Color gold=Color.FromArgb(255,195,66);
         Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC2");
-        Add(new Label(),26,62,650,26,"World Ver. B    •    Offline setup    •    Use your own arcade files");
-        string[] labels={"Card folder   (*CBR2*.bin.gz)","System 256 BIOS   (r27v1602f.8g)","CBR1-HA disk (.chd or .img.gz)    •    Offline converter included","New installation folder   (must not already exist)"};
+        Add(new Label(),26,62,650,26,"World Ver. B    •    Three original arcade files    •    One new destination");
+        string[] labels={"1. Card folder   •   Contains "+CardExample,"2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or disk.chd","4. New installation folder   •   Setup creates this folder"};
         for(int i=0;i<4;i++){
             int y=100+68*i,j=i;
             Add(new Label(),26,y,640,23,labels[i]);
@@ -120,17 +156,14 @@ class Setup : Form {
             modeHint.Text=portable.Checked?"Choose a writable folder on your drive. No shortcuts. To move the game, close it and copy the whole folder.":"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.";
         };
         log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;
-        Add(log,28,489,638,108,"Setup will build the game modules locally. Allow several minutes.");
+        Add(log,28,489,638,108,CardHelp);
         Add(install,490,615,176,46,"Install");install.BackColor=gold;install.ForeColor=BackColor;
         Add(new Label(),26,627,450,28,"Your original dumps will stay in place.");
         FormClosing+=delegate(object o,FormClosingEventArgs e){if(busy && e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
         install.Click+=async delegate {
             try {
                 if(install.Text=="Done"){Close();return;}
-                string disk=field[2].Text.Trim();
-                if(!disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)&&!disk.EndsWith(".img.gz",StringComparison.OrdinalIgnoreCase))throw new IOException("Select your .chd or .img.gz disk image.");
-                string args="install.py --dump "+Quote(field[0].Text)+" --bios "+Quote(field[1].Text)+" --output "+Quote(field[3].Text)+(disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)?" --chd ":" --raw ")+Quote(disk);
-                if(portable.Checked)args+=" --portable";
+                string args=InstallArguments();
                 busy=true;log.Clear();
                 foreach(Control c in Controls)if(c!=log)c.Enabled=false;
                 install.Text="Installing...";
@@ -140,7 +173,7 @@ class Setup : Form {
                     log.AppendText("Game folder  "+field[3].Text+Environment.NewLine);
                     busy=false;install.Text="Done";install.Enabled=true;return;}
                 log.AppendText("Installation stopped. Check INSTALL.md before retrying.\r\n");
-            }catch(Exception e){log.AppendText(Environment.NewLine+e.Message+Environment.NewLine);}
+            }catch(Exception e){if(!busy)log.Clear();log.AppendText(e.Message+Environment.NewLine);}
             busy=false;foreach(Control c in Controls)c.Enabled=true;shortcut.Enabled=desktop.Enabled=!portable.Checked;install.Text="Install";
         };
     }

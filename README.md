@@ -50,7 +50,7 @@ Enjoying Cobra The Arcade? If you'd like to help me keep testing light guns, cha
 
 ## Get started
 
-Start with [INSTALL.md](INSTALL.md). Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required. Setup includes the offline disk converter. Select your CBR1-HA `.chd` or `.img.gz` file directly. No separate converter download is needed.
+See [the three required files and all four Setup fields](INSTALL.md#three-files-four-fields). **Card folder** means the folder containing your original CBR2 program card dump, for example `NM00021 CBR2, Ver.B a026081331195a.bin.gz`. Player cards are created in the game. Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required. Setup includes the offline disk converter. Select your CBR1-HA `.chd` or `.img.gz` file directly. No separate converter download is needed.
 
 ## First game
 

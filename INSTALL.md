@@ -2,16 +2,40 @@
 
 Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and current graphics drivers. Use a short local NTFS path with write access. Allow at least 1 GiB of temporary space on the Windows drive and 5 GiB free at the destination for a prepared CHD. For the raw disk route, allow 50 GiB at the destination for conversion.
 
-## Gather your own files
+## Three files, four fields
 
-1. Put exactly one World Ver. B card dump matching **\*CBR2\*.bin.gz** in the source folder. Keep it compressed. An example filename is `NM00021 CBR2, Ver.B a026081331195a.bin.gz`.
-2. Locate your uncompressed 2 MiB System 256 BIOS **r27v1602f.8g**. Its SHA-256 is `5ec8cacdc07583691e12d8260be8359c43980429edd455878508faa5d0644ed0`.
-3. Choose one disk method below. Both require the CBR1-HA hard disk for this revision.
+**What is the Card folder?** It holds the original arcade program card dump. You need this file in addition to the hard disk image and BIOS. Virtual player cards store your progress and are created in the game. You do not need a player save to install.
 
-| Disk method | What to select in Setup |
+### Example folder layout
+
+```text
+Arcade files/
+    NM00021 CBR2, Ver.B a026081331195a.bin.gz
+    r27v1602f.8g
+    NM00021 CBR1-HA (HDD).img.gz
+```
+
+If you already have the matching `disk.chd`, use it in place of the `.img.gz` file. You need only one disk image. The BIOS and disk may also be in separate folders.
+
+| Setup field | What to select |
 | --- | --- |
-| Prepared CHD | Select your matching **disk.chd**. No disk converter is needed. |
-| Compressed raw dump | Select the compressed **.img.gz** file directly. Setup verifies and runs the included converter offline. |
+| 1. Card folder | Click **Browse** and choose the **Arcade files** folder shown above. It must directly contain exactly one `*CBR2*.bin.gz` file. You can also paste the full path to that file. |
+| 2. System 256 BIOS file | Select `r27v1602f.8g` (2 MiB, uncompressed). |
+| 3. Hard disk file | Select `NM00021 CBR1-HA (HDD).img.gz` or the matching `disk.chd`. Setup includes the converter. |
+| 4. New installation folder | Keep the default or choose an existing parent directory. Setup creates a new `CBR2-World` folder. Leave that final folder uncreated. |
+
+**CBR2 and CBR1-HA are the correct pairing.** The World Ver. B program card says **CBR2**. The compatible hard disk says **CBR1-HA**. A **CBR1** program card will not work. Renaming it or creating an empty folder cannot supply the missing program data.
+
+### If Setup cannot find the card
+
+- Check your own arcade backup for `NM00021 CBR2, Ver.B a026081331195a.bin.gz`. This is an example of a matching name. Setup checks the contents too.
+- Keep the `.bin.gz` and `.img.gz` files compressed. If they came in a ZIP, extract the outer ZIP only. Select the folder immediately containing the card file.
+- If you have more than one matching dump, copy just the correct compressed card into a separate folder and select that folder.
+- If your backup contains only the HDD and BIOS, you still need the program card dump from your own CBR2 World Ver. B arcade hardware. Setup cannot generate it.
+
+## File verification
+
+The SHA-256 of `r27v1602f.8g` is `5ec8cacdc07583691e12d8260be8359c43980429edd455878508faa5d0644ed0`.
 
 The supported CHD v5 is 2,093,274,714 bytes with SHA-256 `4adb9af30fb9b39cb94c9784f1f01285fc93dcd51f37996e1494ea9b0dcd4a55`. A different compression layout may have a different hash. In that case use the raw route. The decompressed raw disk is 40,060,403,712 bytes with SHA-1 `4ed11baaef9ea51afba72390e363c19df21984d6`.
 
