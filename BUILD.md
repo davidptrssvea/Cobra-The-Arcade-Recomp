@@ -6,7 +6,9 @@ This archive builds the Windows host, input transport, local translator, launche
 
 Use Windows x64, Visual Studio 2022 Build Tools with Desktop development with C++, MSVC v143, the Windows SDK, .NET Framework 4.8 and Windows PowerShell. Put Python 3.12 or newer, CMake and Ninja on PATH. Extract to a short writable path with at least 8 GiB free. Use an x64 Native Tools Command Prompt at the source root.
 
-The complete release archive includes dependencies/windows.zip. For a Git checkout, copy that file from the matching source release into dependencies and keep it compressed. It supplies portable Python, LLVM-MinGW and runtime libraries. The included SDL source archive builds the static sensor backend.
+The complete release archive includes dependencies/windows.zip. For a Git checkout, copy that file and `chdman.exe` from the matching source release into dependencies and keep it compressed. It supplies portable Python, LLVM-MinGW and runtime libraries. The included SDL source archive builds the static sensor backend.
+
+The source bundle includes dependencies/chdman.exe from the official 0.272 x64 distribution. Keep it unmodified. See installer/app/licenses/chdman/README.md. Distribute the complete mame0272s.exe source archive alongside all packages containing the utility.
 
 ## Build and verify
 

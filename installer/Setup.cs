@@ -81,7 +81,7 @@ class Setup : Form {
                 if(d.ShowDialog(this)==DialogResult.OK)field[i].Text=i==0?d.SelectedPath:Path.Combine(d.SelectedPath,"CBR2-World");
             }
         }else using(var d=new OpenFileDialog()){
-            d.Filter=i==1?"System 256 BIOS|r27v1602f.8g|All files|*.*":"Prepared disk or MAME converter|*.chd;chdman.exe";
+            d.Filter=i==1?"System 256 BIOS|r27v1602f.8g|All files|*.*":"CBR1-HA hard disk|*.chd;*.img.gz|Prepared CHD|*.chd|Compressed raw disk|*.img.gz";
             if(d.ShowDialog(this)==DialogResult.OK)field[i].Text=d.FileName;
         }
     }
@@ -100,7 +100,7 @@ class Setup : Form {
         Color gold=Color.FromArgb(255,195,66);
         Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC2");
         Add(new Label(),26,62,650,26,"World Ver. B    •    Offline setup    •    Use your own arcade files");
-        string[] labels={"Card folder   (*.bin.gz and optional *.img.gz)","System 256 BIOS   (r27v1602f.8g)","Prepared disk.chd or trusted chdman.exe for raw conversion","New installation folder   (must not already exist)"};
+        string[] labels={"Card folder   (*CBR2*.bin.gz)","System 256 BIOS   (r27v1602f.8g)","CBR1-HA disk (.chd or .img.gz)    •    Offline converter included","New installation folder   (must not already exist)"};
         for(int i=0;i<4;i++){
             int y=100+68*i,j=i;
             Add(new Label(),26,y,640,23,labels[i]);
@@ -128,8 +128,8 @@ class Setup : Form {
             try {
                 if(install.Text=="Done"){Close();return;}
                 string disk=field[2].Text.Trim();
-                if(!disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)&&!String.Equals(Path.GetFileName(disk),"chdman.exe",StringComparison.OrdinalIgnoreCase))throw new IOException("Select your CHD or chdman.exe.");
-                string args="install.py --dump "+Quote(field[0].Text)+" --bios "+Quote(field[1].Text)+" --output "+Quote(field[3].Text)+(disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)?" --chd ":" --chdman ")+Quote(disk);
+                if(!disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)&&!disk.EndsWith(".img.gz",StringComparison.OrdinalIgnoreCase))throw new IOException("Select your .chd or .img.gz disk image.");
+                string args="install.py --dump "+Quote(field[0].Text)+" --bios "+Quote(field[1].Text)+" --output "+Quote(field[3].Text)+(disk.EndsWith(".chd",StringComparison.OrdinalIgnoreCase)?" --chd ":" --raw ")+Quote(disk);
                 if(portable.Checked)args+=" --portable";
                 busy=true;log.Clear();
                 foreach(Control c in Controls)if(c!=log)c.Enabled=false;
@@ -147,7 +147,7 @@ class Setup : Form {
     [STAThread] static int Main(string[] args){
         if(args.Length>0){
             if(args.Length!=1||args[0]!="--verify-package")return 2;
-            try{return Run("-c \"import runpy;from pathlib import Path;p=runpy.run_path('install.py');p['verify'](Path('app'));runpy.run_path('prepare.py');runpy.run_path('guest-tools/build_guests.py')['tools'](Path('tools/ps2_recomp.exe'),Path('tools/llvm-mingw'))\"",s=>{});}
+            try{return Run("-c \"import runpy;from pathlib import Path;p=runpy.run_path('install.py');p['verify'](Path('app'));p['converter']();runpy.run_path('prepare.py');runpy.run_path('guest-tools/build_guests.py')['tools'](Path('tools/ps2_recomp.exe'),Path('tools/llvm-mingw'))\"",s=>{});}
             catch{return 3;}
         }
         Application.EnableVisualStyles();Application.Run(new Setup());return 0;

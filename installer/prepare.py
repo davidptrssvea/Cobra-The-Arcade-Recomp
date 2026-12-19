@@ -114,11 +114,11 @@ def header(chd):
             'Fel hårddisk. Välj NM00021 CBR1-HA i CHD v5.')
     require(chd.stat().st_size==CHD_BYTES,'Avvikande CHD-storlek. Använd samma chdman-version och komprimering som i guiden.')
 
-def make_chd(source,tool,tmp,target):
+def make_chd(image,tool,tmp,target):
     # Sparse .raw is temporary. Keep the original .img.gz and source card read-only.
     import ctypes,msvcrt
     require(tool.is_file() and tool.name.casefold()=='chdman.exe','Ange sökväg till chdman.exe.')
-    image=one(source,'*.img.gz')
+    require(image.is_file(),'Missing raw disk.')
     sparse=tmp/'world.raw'
     empty=bytes(1<<20)
     digest=hashlib.sha1()
@@ -161,7 +161,7 @@ def prepare(a):
         header(a.chd)
     else:
         require(a.chdman.is_file(),'chdman.exe saknas.')
-        one(source,'*.img.gz')
+        require(a.raw.is_file(),'Missing raw disk.')
     reserve(parent,CHD_BYTES+(512<<20))
     for name,(size,digest) in MODULES.items():
         path=modules/name
@@ -184,7 +184,7 @@ def prepare(a):
             print('Copying your CHD.',flush=True)
             shutil.copyfile(a.chd,target)
         else:
-            make_chd(source,a.chdman.resolve(strict=True),temp,target)
+            make_chd(a.raw,a.chdman.resolve(strict=True),temp,target)
         header(target)
         print('Verifying SHA-256 checksums.',flush=True)
         records={}

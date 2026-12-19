@@ -1,0 +1,142 @@
+MAME 0.272 — additional upstream source credits
+
+Source header notices for the chdman front end and related utility and platform source files. This list includes optional files. See docs/legal for the license terms and mame0272s.exe for the complete original headers.
+
+src/lib/util/abi.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/avhuff.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/avhuff.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/aviio.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/aviio.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/bitmap.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/bitmap.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/bitstream.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/cdrom.cpp | BSD-3-Clause | Copyright Aaron Giles,R. Belmont
+src/lib/util/cdrom.h | BSD-3-Clause | Copyright Aaron Giles,R. Belmont
+src/lib/util/chd.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/chd.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/chdcodec.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/chdcodec.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/corealloc.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/corealloc.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/corefile.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/corefile.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/corestr.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/corestr.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/coretmpl.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/coreutil.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/coreutil.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/delegate.cpp | BSD-3-Clause | Copyright Aaron Giles,Vas Crabb
+src/lib/util/delegate.h | BSD-3-Clause | Copyright Aaron Giles,Couriersud,Miodrag Milanovic,Vas Crabb
+src/lib/util/disasmintf.h | BSD-3-Clause | Copyright Olivier Galibert
+src/lib/util/dvdrom.cpp | BSD-3-Clause | Copyright Aaron Giles,R. Belmont
+src/lib/util/dvdrom.h | BSD-3-Clause | Copyright Aaron Giles,R. Belmont
+src/lib/util/dynamicclass.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/dynamicclass.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/endianness.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/flac.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/flac.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/harddisk.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/harddisk.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/hash.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/hash.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/hashing.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/hashing.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/huffman.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/huffman.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/ioprocs.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/ioprocs.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/ioprocsfill.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/ioprocsfilter.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/ioprocsfilter.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/ioprocsvec.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/jedparse.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/jedparse.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/language.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/language.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/lrucache.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/md5.cpp | Public Domain | Copyright Colin Plumb
+src/lib/util/md5.h | Public Domain | Copyright Colin Plumb
+src/lib/util/msdib.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/msdib.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/multibyte.h | BSD-3-Clause | Copyright Mietek Bak
+src/lib/util/nanosvg.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/notifier.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/opresolv.cpp | BSD-3-Clause | Copyright Nathan Woods
+src/lib/util/opresolv.h | BSD-3-Clause | Copyright Nathan Woods
+src/lib/util/options.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/options.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/palette.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/palette.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/path.cpp | BSD-3-Clause | Copyright Aaron Giles, Nathan Woods
+src/lib/util/path.h | BSD-3-Clause | Copyright Vas Crabb, Aaron Giles
+src/lib/util/path_to_regex.cpp | MIT | Copyright Alfred Bratterud
+src/lib/util/plaparse.cpp | BSD-3-Clause | Copyright Aaron Giles, Curt Coder, hap
+src/lib/util/plaparse.h | BSD-3-Clause | Copyright Aaron Giles, Curt Coder, hap
+src/lib/util/png.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/png.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/simh_tape_file.cpp | BSD-3-Clause | Copyright Mietek Bak
+src/lib/util/simh_tape_file.h | BSD-3-Clause | Copyright Mietek Bak
+src/lib/util/strformat.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/strformat.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/tape_file_interface.h | BSD-3-Clause | Copyright Mietek Bak
+src/lib/util/timeconv.cpp | BSD-3-Clause | Copyright Vas Crabb, Nathan Woods
+src/lib/util/timeconv.h | BSD-3-Clause | Copyright Vas Crabb, Nathan Woods
+src/lib/util/un7z.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/unicode.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/unicode.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/unzip.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/unzip.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/lib/util/utf8.h | BSD-3-Clause | Copyright Aaron Giles, Curt Coder, hap
+src/lib/util/utilfwd.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/vbiparse.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/vbiparse.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/vecstream.cpp | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/vecstream.h | BSD-3-Clause | Copyright Vas Crabb
+src/lib/util/wavwrite.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/wavwrite.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/xmlfile.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/xmlfile.h | BSD-3-Clause | Copyright Aaron Giles
+src/lib/util/zippath.cpp | BSD-3-Clause | Copyright Nathan Woods
+src/lib/util/zippath.h | BSD-3-Clause | Copyright Nathan Woods
+src/osd/asio.h | BSD-3-Clause | Copyright Miodrag Milanovic
+src/osd/eigcc.h | BSD-3-Clause | Copyright Vas Crabb
+src/osd/eigccarm.h | BSD-3-Clause | Copyright Vas Crabb
+src/osd/eigccppc.h | BSD-3-Clause | Copyright Vas Crabb
+src/osd/eigccx86.h | BSD-3-Clause | Copyright Vas Crabb
+src/osd/eivc.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/eivcarm.h | BSD-3-Clause | Copyright Vas Crabb
+src/osd/eivcx86.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/eminline.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/modules/lib/osdlib.h | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/modules/lib/osdlib_macosx.cpp | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/modules/lib/osdlib_unix.cpp | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/modules/lib/osdlib_win32.cpp | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/modules/lib/osdobj_common.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/modules/lib/osdobj_common.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdcomm.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdcore.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdcore.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdepend.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdfile.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdnet.cpp | BSD-3-Clause | Copyright Carl
+src/osd/osdnet.h | BSD-3-Clause | Copyright Carl
+src/osd/osdsync.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/osdsync.h | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/strconv.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/strconv.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/watchdog.cpp | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/watchdog.h | BSD-3-Clause | Copyright Olivier Galibert, R. Belmont
+src/osd/windows/ledutil.cpp | BSD-3-Clause | Copyright Aaron Giles,Paul Priest
+src/osd/windows/video.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/video.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/osd/windows/window.cpp | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/osd/windows/window.h | BSD-3-Clause | Copyright Aaron Giles, Vas Crabb
+src/osd/windows/winmain.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winmain.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winopts.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winopts.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winutf8.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winutf8.h | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winutil.cpp | BSD-3-Clause | Copyright Aaron Giles
+src/osd/windows/winutil.h | BSD-3-Clause | Copyright Aaron Giles
+src/tools/chdman.cpp | BSD-3-Clause | Copyright Aaron Giles

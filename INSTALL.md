@@ -11,17 +11,19 @@ Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and curr
 | Disk method | What to select in Setup |
 | --- | --- |
 | Prepared CHD | Select your matching **disk.chd**. No disk converter is needed. |
-| Compressed raw dump | Put exactly one **.img.gz** file such as `NM00021 CBR1-HA (HDD).img.gz` beside the card. Select **chdman.exe** from your own trusted MAME 0.272 installation. Setup runs this program locally. |
+| Compressed raw dump | Select the compressed **.img.gz** file directly. Setup verifies and runs the included converter offline. |
 
 The supported CHD v5 is 2,093,274,714 bytes with SHA-256 `4adb9af30fb9b39cb94c9784f1f01285fc93dcd51f37996e1494ea9b0dcd4a55`. A different compression layout may have a different hash. In that case use the raw route. The decompressed raw disk is 40,060,403,712 bytes with SHA-1 `4ed11baaef9ea51afba72390e363c19df21984d6`.
 
 ## Run Setup
 
 1. Extract the release ZIP. Verify the unsigned installer against SHA256SUMS.txt using PowerShell in the extracted folder with `Get-FileHash .\Cobra-The-Arcade-Windows-Setup.exe`. Run only a copy from a trusted source.
-2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Select the card folder, BIOS and disk or converter.
+2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Select the card folder, BIOS and disk image.
 3. Enter a **new folder name** under an existing directory. Do not create the final folder yourself. Setup will refuse to replace an existing installation.
 4. Click **Install**. Leave Setup open while it compiles both game modules and checks the files. This can take several minutes. Raw conversion takes longer. No system Python or compiler installation is needed.
 5. After completion, open **CobraLauncher.exe** in the new folder. See [README.md](README.md) for controls and virtual card setup.
+
+The bundled converter is the unmodified Windows x64 `chdman.exe` from MAME 0.272. See `licenses/chdman` after installation or `CHDMAN-NOTICES.zip` in the release for copyright and license details. The complete corresponding source is available separately as `mame0272s.exe` in the same release. Neither file is required for installation.
 
 ## If installation stops
 

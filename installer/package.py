@@ -29,6 +29,9 @@ with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
   z.writestr(name,data)
  with zipfile.ZipFile('dependencies/windows.zip') as deps:
   for n in deps.namelist():write(n,deps.read(n))
+ converter=Path('dependencies/chdman.exe').read_bytes()
+ if hashlib.sha256(converter).hexdigest()!='0763c82b38fb0d83f09433f4890de08a5425d82f78f66aa97854ebf794afbf92':raise ValueError('Expected the original 0.272 Windows x64 chdman.exe')
+ write('tools/chdman.exe',converter)
  for n in ['install.py','prepare.py']:write(n,(src/n).read_bytes())
  for folder in ['guest-tools','app']:
   for p in (src/folder).rglob('*'):

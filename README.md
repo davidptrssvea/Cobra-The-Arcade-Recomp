@@ -46,7 +46,7 @@ Choose **Portable installation** to keep the game, cards, settings and shader ca
 
 ## Get started
 
-Start with [INSTALL.md](INSTALL.md). Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required.
+Start with [INSTALL.md](INSTALL.md). Setup builds a private, standalone installation from your own arcade card, hard disk and System 256 BIOS. It includes the build tools and runs offline. No previous installation is required. Setup includes the offline disk converter. Select your CBR1-HA `.chd` or `.img.gz` file directly. No separate converter download is needed.
 
 ## First game
 
@@ -77,7 +77,7 @@ Use **Player Cards** to manage cards and backups. Before upgrading, close the ga
 
 Share only the original release package. Your installed directory contains private game data. For bug reports include the RC number, Windows version, GPU and driver, display mode, refresh rate, input device, stage and steps to reproduce. Remove personal paths and never attach game data or saves.
 
-Third-party notices are in the installed licenses folder. All game names and trademarks belong to their respective owners.
+The bundled converter is the unmodified Windows x64 `chdman.exe` from MAME 0.272. See `licenses/chdman` after installation or `CHDMAN-NOTICES.zip` in the release for copyright and license details. The complete corresponding source is available separately as `mame0272s.exe` in the same release. Neither file is required for installation. Third-party notices are in the installed licenses folder. All game names and trademarks belong to their respective owners.
 
 ## Arcade setup
 
