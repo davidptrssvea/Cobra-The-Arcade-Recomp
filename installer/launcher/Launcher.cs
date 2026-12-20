@@ -1196,6 +1196,11 @@ namespace CbrLauncher
             UI.Btn(this,"Two Players",PairInstructions,65,448,162,47,"#2C2847",UI.White,"#615887",16,"\uE716");
             UI.Btn(this,"Practice",Practice,237,448,152,47,"#24233C",UI.White,"#524D72",16,"\uE7C1");
             UI.Label(this,"Quick Guide",35,540,500,21,UI.White,UI.Bold);
+            var coffee=UI.Btn(this,"\u2615  Buy me a coffee",()=>Guard(()=>{
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "https://ko-fi.com/sveakungen"){UseShellExecute=true});
+            }),724,535,184,32,"#201F36","#DED5FA","#494463",14);
+            coffee.ToolTip="Support this project on Ko-fi";
             UI.Btn(this,"All controls",()=>Go(3),930,531,195,40,"Transparent",UI.Violet,"Transparent",15,"\uE8A7");
             var items=new[]{"5 × 2","Enter","Left click","Hold right button","Esc"};
             var actions=new[]{"Insert coins","Start","Shoot","Leave cover","Pause"};
