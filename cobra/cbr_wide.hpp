@@ -30,12 +30,18 @@ struct Trial {
                   && from && from<until;
     const bool trace=qa && flag("CBR_WIDE_TRACE");
     const bool enabled=!std::getenv("CBR_PAIR_SIDE") && flag("CBR_WIDE");
+    const bool ultra=enabled && flag("CBR_ULTRAWIDE");
     const bool change=enabled || (qa && flag("CBR_WIDE_TEST"));
     bool contains(Tick t) const {return enabled || (qa && t>=from && t<until);}
 };
 inline const Trial& test(){static const Trial config;return config;}
 // Keep the display and input rectangle constant even when no 3D camera exists.
 inline bool displayWide(){return test().enabled || tc4wide::wideOutput();}
+// Match 2560x1080 and 3440x1440 panels. Only widen a validated gameplay camera.
+inline std::atomic<float> panelRatio{21.f/9.f};
+inline bool ultraView(){return test().ultra && tc4wide::active.load();}
+inline float wideRatio(){return ultraView()?panelRatio.load():16.f/9.f;}
+inline float cameraScale(){return test().ultra?(4.f/3.f)/panelRatio.load():.75f;}
 // The EE runtime allocates 64 MiB on this board. Require a physical pointer,
 // never fold a bad pointer back into RAM with the alias mask.
 inline constexpr bool inRam(U a,U need,U bytes) {
@@ -53,8 +59,11 @@ inline void write(std::uint8_t* mem,U a,float x) {std::memcpy(mem+a,&x,4);}
 // and clock seen by the GS. Briefly bridge queue latency and missing fields.
 // The EE alone decides the aspect, projection, aim and cursor for the frame.
 inline std::atomic<Tick> scoreSeen{0}, timeSeen{0};
+// Do not enter gameplay on stale evidence. While playing, bridge the short
+// gaps during a hit effect without re-arming on a stale or future timestamp.
 inline bool gameplay(Tick t) {
-    const auto fresh=[t](Tick v){return v && v<=t && t-v<=6;};
+    const Tick age=tc4wide::active.load(std::memory_order_relaxed) ? 16 : 6;
+    const auto fresh=[t,age](Tick v){return v && v<=t && t-v<=age;};
     return fresh(scoreSeen.load(std::memory_order_relaxed)) &&
            fresh(timeSeen.load(std::memory_order_relaxed));
 }
@@ -78,13 +87,16 @@ inline void publish(bool active,Tick frame) {
     if(active) tc4wide::cameraFrame.store(frame,std::memory_order_relaxed);
     if(tc4wide::active.load()!=active) {
         static const bool watch=flag("VPN3_HIDDEN_PROBE") && flag("CBR_WIDE_LOG");
-        if(watch)std::fprintf(stderr,"[CBR view] frame=%llu aspect=%s camera=%u\n",frame,(test().enabled || active)?"16:9":"4:3",unsigned(active));
+        if(watch)std::fprintf(stderr,"[CBR view] frame=%llu aspect=%s camera=%u\n",frame,(test().enabled || active)?(active && test().ultra?"21:9":"16:9"):"4:3",unsigned(active));
         tc4wide::setActive(active);
     }
 }
 inline void onFrame(Tick frame) {
     auto& s=state();
-    if(!test().change || !test().contains(frame) || frame<s.applied || frame-s.applied>2) {
+    // The renderer can repeat the last projected field while the game pauses
+    // camera updates. Keep the viewport, aim and HUD together for that field.
+    const bool recent=s.changed && frame>=s.applied && frame-s.applied<=12 && gameplay(frame);
+    if(!test().change || !test().contains(frame) || frame<s.applied || (frame-s.applied>2 && !recent)) {
         s.armed=s.changed=false;
         if(tc4wide::active.load()) publish(false,frame);
     }
@@ -93,7 +105,7 @@ inline bool nearValue(float a,float b) {return std::isfinite(a) && std::abs(a-b)
 inline constexpr U slotAddress=0x59B138, desc=0xBCB500, focal=0xBCB470;
 inline constexpr U visibility=0xBC6780, proj=0xBC6A80, clip=0xBC6D80;
 inline constexpr U screen=0xBC7080, viewport=0xBC7380, lens=0xBC7980, view=0xBC7C80;
-inline constexpr float scale=0.75f;
+
 
 // A projected marker is not a fixed HUD sprite. Scale its local X extent once,
 // around the guest's own centre. Do not edit projection, target selection or JVS.
@@ -161,8 +173,8 @@ inline void ring(std::uint8_t* mem,U ramSize,U pc,U target,U sp,U arg,U arg1,
                 std::fprintf(stderr,"[CBR sight] guest cursor %06x hidden at %llu\n",pc,t);
             }
         } else if(adjust) {
-            write(mem,arg,u*scale);
-            write(mem,arg+16,v*scale);
+            write(mem,arg,u*cameraScale());
+            write(mem,arg+16,v*cameraScale());
         }
         if(opt.trace) report("cursor",cx,cy,extent,std::sqrt(f(arg)*f(arg)+f(arg+16)*f(arg+16)));
         return;
@@ -193,7 +205,7 @@ inline void ring(std::uint8_t* mem,U ramSize,U pc,U target,U sp,U arg,U arg1,
     if(z!=16777215.f || w!=(rim ? 1.f : 2.f)) return fail("zw",x,y,z,w);
     if(!(cx>=100.f && cx<=4000.f && std::abs(cy)<8192.f &&
          std::abs(x-cx)<=512.f && std::abs(y-cy)<=256.f)) return fail("extent",cx,cy,x,y);
-    if(adjust) write(mem,point,cx+scale*(x-cx));
+    if(adjust) write(mem,point,cx+cameraScale()*(x-cx));
     if(opt.trace) report(rim ? "rim" : "strip",cx,cy,x-cx,f(point)-cx);
 }
 
@@ -252,7 +264,7 @@ inline void branch(std::uint8_t* mem,U ramSize,U pc,U target,U gp,U sp,U arg,U a
         if(s.changed) {
             // All four inputs were freshly generated at 0x146790. Do not edit k.
             // The very next callee rebuilds clip and screen for this camera.
-            for(U a : {lens,viewport,proj,visibility}) write(mem,a,f(a)*scale);
+            for(U a : {lens,viewport,proj,visibility}) write(mem,a,f(a)*cameraScale());
             s.applied=t;
         }
         publish(s.changed,t);
@@ -299,7 +311,7 @@ inline void branch(std::uint8_t* mem,U ramSize,U pc,U target,U gp,U sp,U arg,U a
     const float base=pc==0x142C50 ? f(reg20+0x14) : x;
     if(!std::isfinite(base) || std::abs(base)>1.1f) return failed("base",base,y,z);
     const bool adjust=opt.change && s.changed && tc4wide::active.load();
-    if(adjust) write(mem,arg1,x+base*(1.f/scale-1.f));
+    if(adjust) write(mem,arg1,x+base*(1.f/cameraScale()-1.f));
     if(tracing && s.rays[path]++<64){
         std::fprintf(stderr,"[CBR wide] frame=%llu ray pc=%06x x=%.7f base=%.7f adjusted=%.7f y=%.7f z=%.7f wide=%u\n",
                      t,pc,x,base,f(arg1),y,z,unsigned(adjust));

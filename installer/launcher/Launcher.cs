@@ -76,6 +76,17 @@ namespace CbrLauncher
         public string Profiles { get { return Path.Combine(Root, "launcher-presets.ini"); } }
         public string BackupFolder { get {return Path.Combine(Cards,"backup");} }
         readonly HashSet<int> manualCopies=new HashSet<int>();
+        public string SplitMode {
+            get {
+                string mode;
+                return Read(Profiles).TryGetValue("pair.split",out mode) && (mode=="fill" || mode=="fit") ? mode : "";
+            }
+        }
+        public void SaveSplitMode(string mode)
+        {
+            if(mode!="" && mode!="fit" && mode!="fill")throw new ArgumentException("Invalid layout.");
+            Change(Profiles,new Dictionary<string,string>{{"pair.split",mode==""?"window":mode}});
+        }
         public bool GyroEnabled { get; private set; }
         public int GyroGain { get; private set; }
         public bool OutputsEnabled { get; private set; }
@@ -330,6 +341,7 @@ namespace CbrLauncher
                 else if(profile!=0 && i<6) return null;
             }
             if(!new[]{"60","90","120","144","0"}.Contains(result[10]))result[10]="60";
+            if(result[6]!="1" && result[6]!="2")result[6]="0";
             if(result[11]!="1")result[11]="0";
             if(result[9]!="1")result[9]="0";
             if(!dict.ContainsKey(prefix+Keys[18]))result[18]=result[9];
@@ -405,7 +417,7 @@ namespace CbrLauncher
                     throw new IOException("Card "+selected.Slot.ToString("00")+" has changed or is no longer available. Select your cards again.");
             }
         }
-        public ProcessStartInfo[] PairCommands(string input="",SeatCards cards=null,bool hd=false,bool sound=false)
+        public ProcessStartInfo[] PairCommands(string input="",SeatCards cards=null,bool hd=false,bool sound=false,string split="")
         {
             if(!PairInputs.Contains(input))throw new ArgumentException("Unknown control scheme.");
             if(cards!=null)CheckSeats(cards);
@@ -418,6 +430,7 @@ namespace CbrLauncher
                 env["CBR_PAIR_SIDE"]=(i+1).ToString(CultureInfo.InvariantCulture);
                 if(input.Length>0)env["CBR_PAIR_INPUT"]=input;
                 if(hd)env["CBR_PAIR_HD"]="1";
+                if(split=="fit" || split=="fill")env["CBR_PAIR_SPLIT"]=split;
                 if(sound && i==1)env["CBR_PAIR_SOUND"]="1";
                 if(cards!=null)
                 {
@@ -648,6 +661,12 @@ namespace CbrLauncher
     // another session or a hidden QA run can legitimately be using the same build.
     sealed class LocalPair
     {
+        public static Int32Rect[] Split(Int32Rect bounds)
+        {
+            int half=bounds.Width/2;
+            return new[]{new Int32Rect(bounds.X,bounds.Y,half,bounds.Height),
+                new Int32Rect(bounds.X+half,bounds.Y,bounds.Width-half,bounds.Height)};
+        }
         public static Int32Rect[] Placement(Int32Rect work,int extraW,int extraH)
         {
             int gap=Math.Max(4,Math.Min(work.Width,work.Height)/100);
@@ -672,8 +691,8 @@ namespace CbrLauncher
         public sealed class Screen
         {
             public readonly IntPtr Handle;
-            public readonly Int32Rect Work;
-            public Screen(IntPtr handle,Int32Rect work){Handle=handle;Work=work;}
+            public readonly Int32Rect Work,Bounds;
+            public Screen(IntPtr handle,Int32Rect work,Int32Rect? bounds=null){Handle=handle;Work=work;Bounds=bounds??work;}
             public string RelativeTo(Screen other)
             {
                 int x=Work.X+Work.Width/2-other.Work.X-other.Work.Width/2;
@@ -732,7 +751,8 @@ namespace CbrLauncher
             var monitor=new Monitor{size=Marshal.SizeOf(typeof(Monitor))};
             if(handle==IntPtr.Zero || !GetMonitorInfo(handle,ref monitor) ||
                monitor.work.W<1 || monitor.work.H<1)return null;
-            return new Screen(handle,new Int32Rect(monitor.work.left,monitor.work.top,monitor.work.W,monitor.work.H));
+            return new Screen(handle,new Int32Rect(monitor.work.left,monitor.work.top,monitor.work.W,monitor.work.H),
+                new Int32Rect(monitor.bounds.left,monitor.bounds.top,monitor.bounds.W,monitor.bounds.H));
         }
         public static Screen[] Screens(Window host)
         {
@@ -759,7 +779,20 @@ namespace CbrLauncher
         readonly Window host;
         readonly IntPtr owner;
         readonly Screen primary,secondary;
-        bool checkScale;
+        bool checkScale,splitScreen;
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")] static extern int GetWindowLongW(IntPtr window,int index);
+        void SplitFocus()
+        {
+            if(!splitScreen)return;
+            var foreground=GetForegroundWindow();
+            bool active=foreground==windows[0] || foreground==windows[1];
+            for(int i=0;i<2;i++){
+                var h=windows[i];
+                if(Owned(i,h) && ((GetWindowLongW(h,-20)&8)!=0)!=active)
+                    SetWindowPos(h,new IntPtr(active?-1:-2),0,0,0,0,0x4013);
+            }
+        }
         readonly Action<string> done;
         readonly Action waiting;
         bool ready,stopping,notified;
@@ -781,6 +814,7 @@ namespace CbrLauncher
         }
         public void Start(ProcessStartInfo[] commands)
         {
+            splitScreen=secondary==null && commands.All(c=>c.EnvironmentVariables.ContainsKey("CBR_PAIR_SPLIT"));
             elapsed.Start();
             try
             {
@@ -826,7 +860,7 @@ namespace CbrLauncher
             for(int i=0;i<2;i++)
             {
                 var h=Find(i);
-                if(!Owned(i,h) || !IsWindowVisible(h))return false;
+                if(!Owned(i,h) || !IsWindowVisible(h) || (splitScreen && IsIconic(h)))return false;
             }
             using(new NativePixels(true))
             {
@@ -844,13 +878,15 @@ namespace CbrLauncher
                     dx[i]=Math.Max(0,bounds[i].W-inner.W);
                     dy[i]=Math.Max(0,bounds[i].H-inner.H);
                 }
-                var boxes=right==null?Placement(left.Work,dx.Max(),dy.Max()):
+                var boxes=splitScreen?Split(left.Bounds):right==null?Placement(left.Work,dx.Max(),dy.Max()):
                     new[]{Fit(left.Work,dx[0],dy[0]),Fit(right.Work,dx[1],dy[1])};
                 for(int i=0;i<2;i++)
                 {
                     var r=boxes[i];
                     // WM_DPICHANGED can resize a window on arrival at a monitor with different scaling.
-                    if(verify && Math.Abs(bounds[i].W-r.Width)<3 && Math.Abs(bounds[i].H-r.Height)<3)continue;
+                    if(verify && (splitScreen ?
+                        bounds[i].left==r.X && bounds[i].top==r.Y && bounds[i].W==r.Width && bounds[i].H==r.Height :
+                        Math.Abs(bounds[i].W-r.Width)<3 && Math.Abs(bounds[i].H-r.Height)<3))continue;
                     if(!Owned(i,windows[i]) || !SetWindowPos(windows[i],IntPtr.Zero,r.X,r.Y,r.Width,r.Height,
                             0x0004|0x0010|0x0200|0x4000))return false;
                 }
@@ -903,7 +939,8 @@ namespace CbrLauncher
                 }
                 if(ready)
                 {
-                    if(checkScale){checkScale=false;Arrange(true);}
+                    if(checkScale || splitScreen){checkScale=false;Arrange(true);}
+                    SplitFocus();
                     return;
                 }
                 if(elapsed.Elapsed.TotalSeconds>60)
@@ -918,7 +955,8 @@ namespace CbrLauncher
                 // Only change focus within this session. Leave unrelated foreground windows alone.
                 if((fg==owner||Owned(1,fg)) && Owned(0,windows[0]))SetForegroundWindow(windows[0]);
                 host.Hide();
-                timer.Interval=TimeSpan.FromMilliseconds(400);
+                SplitFocus();
+                timer.Interval=TimeSpan.FromMilliseconds(splitScreen?125:400);
             }
             catch(Exception e){Stop(e.Message);}
         }
@@ -1140,7 +1178,7 @@ namespace CbrLauncher
         {
             UI.Box(this,34,684,1092,1,UI.Line,null,0);
             UI.Symbol(this,"\uE7F4",36,704,16,UI.Muted);
-            UI.Label(this,Res(initial[0])+(initial[6]=="1"?"   /   16:9   /   CRT ":"    /    4:3    /    CRT ")+CMode(initial[1]),63,701,335,14,UI.Text,UI.Bold);
+            UI.Label(this,Res(initial[0])+(initial[6]=="2"?"   /   21:9   /   CRT ":initial[6]=="1"?"   /   16:9   /   CRT ":"    /    4:3    /    CRT ")+CMode(initial[1]),63,701,335,14,UI.Text,UI.Bold);
             UI.Symbol(this,"\uE767",388,704,15,UI.Muted);
             UI.Label(this,"Stereo    /    "+initial[5]+" %",414,701,210,14,UI.Text,UI.Bold);
             if(store.GyroEnabled)
@@ -1492,7 +1530,7 @@ namespace CbrLauncher
             Choose("Vertical sync",4,new[]{"0","1"},new[]{"Off","On"},356,326,314);
             Choose("Anisotropic filtering",3,new[]{"0","2","4","8","16"},new[]{"Off","2×","4×","8×","16×"},53,391,307);
             Choose("P1 cursor and crosshair",9,new[]{"0","1"},new[]{"Show","Hide"},386,391,284);
-            Choose("Aspect ratio",6,new[]{"0","1"},new[]{"4:3 Original","16:9 Arcade Safe"},53,456,357);
+            Choose("Aspect ratio (21:9 gameplay is experimental)",6,new[]{"0","1","2"},new[]{"4:3 Original","16:9 Safe","21:9 Solo"},53,456,369);
             Choose("HD HUD",7,new[]{"0","1"},new[]{"Off","On"},439,456,231);
 
             Choose("Frame rate limit (FPS)",10,new[]{"60","90","120","144","0"},new[]{"60","90","120","144","Unlimited"},53,521,410);
@@ -1720,9 +1758,10 @@ namespace CbrLauncher
             UI.ActionButton(c,"Start Practice",()=>{HidePopup();Launch(true);},356,334,234,46,"\uE768");
         }
         bool pairHd, pairSound;
+        string pairSplit="";
         public void PairInstructions()
         {
-            pairHd=false;pairSound=false;
+            pairHd=false;pairSound=false;pairSplit=store.SplitMode;
 #if RENDER_ONLY
             PairDialog(new[]{new LocalPair.Screen(IntPtr.Zero,new Int32Rect(0,0,1920,1040))},0,0);
 #else
@@ -1828,8 +1867,8 @@ namespace CbrLauncher
         {
             string input=Storage.PairInputs[choice];
             var c=Popup("Two Players  ·  Beta",choice==0?
-                "Play in two windows. Keep the first window in focus. These choices apply to this session only.":
-                "Experimental controls. Gyro aim is off. These choices apply to this session only.",630,928);
+                "Keep Player 1 in focus. Your single-display layout is saved for next time.":
+                "Experimental controls. Gyro aim is off. Your single-display layout is saved.",630,928);
             UI.Btn(c,"LAN Play",LanDialog,454,18,184,43,UI.Panel2,UI.Violet,UI.Line,15,"\uE968");
             UI.Btn(c,cards==null?"Player cards  ·  Off":"Player cards  ·  "+cards.First.Slot.ToString("00")+"  /  "+cards.Second.Slot.ToString("00"),
                 ()=>Guard(()=>ChoosePairCards(screens,choice,second,cards)),650,18,248,43,UI.Panel2,
@@ -1847,9 +1886,7 @@ namespace CbrLauncher
             UI.Label(c,"Display layout",30,393,322,19,UI.White,UI.Bold);
             if(screens.Length==1)
             {
-                UI.Label(c,"Side by side on this display",30,432,325,16,UI.Text,UI.Bold);
-                UI.Label(c,"Connect a second display and reopen this dialog to use separate displays.",
-                    30,463,325,15,UI.Muted,UI.Font,22);
+                UI.Label(c,"Both players share this display.",30,428,325,15,UI.Text);
             }
             else
             {
@@ -1861,9 +1898,7 @@ namespace CbrLauncher
                         30+i*167,431,158,40,selected?"#453D63":"#252940",selected?UI.Gold:UI.Text,
                         selected?"#B59B66":"#3E455F",15);
                 }
-                if(second==0)
-                    UI.Label(c,"Both players share this display.",30,488,325,15,UI.Text);
-                else
+                if(second!=0)
                 {
                     string screen="P2 "+screens[second].RelativeTo(screens[0]);
                     if(screens.Length>2)
@@ -1873,6 +1908,23 @@ namespace CbrLauncher
                 }
             }
             UI.Box(c,384,116,1,418,"#444960",null,0);
+            if(second==0)
+            {
+                var modes=new[]{"","fit","fill"};
+                var labels=new[]{"Windowed","Fit","Fill"};
+                var hints=new[]{"Two separate windows.","Fullscreen with original proportions.","Fullscreen stretched to fill each half."};
+                int y=screens.Length==1?457:477;
+                for(int i=0;i<modes.Length;i++){
+                    string mode=modes[i];
+                    bool selected=mode==pairSplit;
+                    UI.Btn(c,labels[i],()=>Guard(()=>{
+                        store.SaveSplitMode(mode);pairSplit=mode;
+                        PairDialog(screens,choice,second,cards);
+                    }),30+i*110,y,105,34,selected?"#453D63":"#252940",selected?UI.Gold:UI.Text,
+                        selected?"#B59B66":"#3E455F",14).ToolTip=hints[i];
+                }
+                UI.Label(c,hints[Array.IndexOf(modes,pairSplit)],30,y+39,328,14,UI.Muted);
+            }
             var right=UI.At(c,new Canvas(),387,-8,518,550);
             var names=new[]{"Aim","Shoot","Pedal","Coin","Start"};
             var first=new[]{"Mouse","Left mouse button","Right mouse button","5","Enter"};
@@ -1953,7 +2005,7 @@ namespace CbrLauncher
             if(PairOpen)return;
             Guard(()=>{
                 store.ValidatePair();
-                var commands=store.PairCommands(input,cards,pairHd,pairSound);
+                var commands=store.PairCommands(input,cards,pairHd,pairSound,secondary==null?pairSplit:"");
                 var c=Popup("Starting two-player mode",secondary==null?
                     "Wait for both windows. Player 1 appears on the left and Player 2 on the right.":
                     "Player 1 appears here and Player 2 on the other display.");
@@ -2158,6 +2210,7 @@ namespace CbrLauncher
                 var v=files.Values(0);Test(v.Length==20 && v[10]=="60" && v[11]=="0" && v[8]=="0" && v[9]=="0");v[5]="75";files.Save(1,v);files.Save(0,files.Values(1));
                 Test(File.ReadAllText(files.Settings).Contains("other=keep")&&files.Values(0)[5]=="75");
                 Test(!files.Command().EnvironmentVariables.ContainsKey("CBR_CARD_FILE"));
+                v[6]="2";files.Save(0,v);Test(new Storage(temp).Values(0)[6]=="2");v[6]="0";files.Save(0,v);
                 var menu=new Menu(null,files,true);
                 Test(files.CabinetKeys().SequenceEqual(new[]{2,3,4}));
                 menu.ShowPage(2);Render(menu,root,"service-tab");
@@ -2185,6 +2238,14 @@ namespace CbrLauncher
                 menu.ShowPage(1);menu.NamePrompt(null,false);Render(menu,root,"create");
                 menu.ShowPage(0);
                 menu.PairInstructions();Render(menu,root,"pair");
+                PairClick(menu,"Fill");Test(files.SplitMode=="fill");
+                menu.PairInstructions();Render(menu,root,"pair-fill");
+                Test(files.PairCommands("",null,false,false,files.SplitMode).All(cmd=>cmd.EnvironmentVariables["CBR_PAIR_SPLIT"]=="fill"));
+                Test(!files.Command().EnvironmentVariables.ContainsKey("CBR_PAIR_SPLIT"));
+                PairClick(menu,"Fit");Test(files.SplitMode=="fit");
+                PairClick(menu,"Windowed");Test(files.SplitMode=="");
+                var halves=LocalPair.Split(new Int32Rect(-3841,20,3841,2160));
+                Test(halves[0].Width==1920 && halves[1].Width==1921 && halves[1].X==-1921 && halves[1].Height==2160);
                 PairClick(menu,"LAN Play");Render(menu,root,"lan-host");
                 PairClick(menu,"Change");
                 PairClick(menu,"Join   ·   P2");Render(menu,root,"lan-join");

@@ -318,7 +318,7 @@ namespace
 	{
 		ImGui::PushItemWidth(width);
 		ImGui::Combo("Resolution", &settings.resolution, "Original\0" "720p\0" "1080p\0" "4K\0");
-		ImGui::TextDisabled("%s   /   Resolution changes apply on resume.",std::getenv("CBR_WIDE")?"16:9 Auto":"4:3");
+		ImGui::TextDisabled("%s   /   Resolution changes apply on resume.",std::getenv("CBR_ULTRAWIDE")?"21:9 Gameplay":std::getenv("CBR_WIDE")?"16:9 Auto":"4:3");
         ImGui::Spacing();
 		ImGui::Combo("CRT preset", &settings.crt, [](void*, int index) { return index == 5 ? "29-inch CRT" : index == 6 ? "46-inch projection" : vpn3::crtProfiles[index].label; },
 			nullptr, static_cast<int>(vpn3::crtProfiles.size()));
@@ -717,8 +717,8 @@ namespace
         const auto view = vpn3::lightgunFrame(static_cast<int>(viewport.x), static_cast<int>(viewport.y),
 			vpn3::lightgunBorderStrength());
 		ImGui::GetBackgroundDrawList()->AddRectFilled(
-			view.white ? ImVec2(static_cast<float>(view.x), static_cast<float>(view.y)) : ImVec2(0, 0),
-			view.white ? ImVec2(static_cast<float>(view.x + view.width), static_cast<float>(view.y + view.height)) : viewport,
+			view.width > 0 ? ImVec2(static_cast<float>(view.x), static_cast<float>(view.y)) : ImVec2(0, 0),
+			view.width > 0 ? ImVec2(static_cast<float>(view.x + view.width), static_cast<float>(view.y + view.height)) : viewport,
 			IM_COL32(1, 10, 22, 77));
 		ImGui::SetNextWindowPos(ImVec2(viewport.x * 0.5f, viewport.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 		ImGui::SetNextWindowSize(ImVec2(std::min(486 * scale, viewport.x - 12),

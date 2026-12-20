@@ -1,4 +1,5 @@
 // da5bb7e7207df8dada3fcd9217ef8795f3cef691a09de66eaaa11d771708c381
+extern "C" float cbrWideRatio() noexcept;
 extern "C" bool cbrDisplayWide() noexcept;
 extern "C" unsigned cbrCabinetSwitches();
 #include "tc4_wide.h"
@@ -297,7 +298,7 @@ float GSRenderer::GetModXYOffset()
 
 static float GetCurrentAspectRatioFloat(bool is_progressive)
 {
-	if(cbrDisplayWide()) return 16.f/9.f;
+	if(cbrDisplayWide()) return cbrWideRatio();
 	switch (GSConfig.AspectRatio)
 	{
 		default:
@@ -349,7 +350,7 @@ static GSVector4 CalculateDrawDstRect(s32 window_width, s32 window_height, const
 		targetAr = 10.0f / 7.0f;
 	}
 
-	if(cbrDisplayWide()) targetAr=16.f/9.f;
+	if(cbrDisplayWide()) targetAr=cbrWideRatio();
 	const float crop_adjust = (static_cast<float>(src_rect.width()) / static_cast<float>(src_size.x)) /
 		(static_cast<float>(src_rect.height()) / static_cast<float>(src_size.y));
 

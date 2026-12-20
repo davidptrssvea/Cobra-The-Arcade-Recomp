@@ -723,7 +723,7 @@ static void setupCobra(bool test) {
     set("VPN3_VOLUME_MASTER","75"); set("VPN3_SIGHT","standard");
     const char* crt[]={"off","arcade","soft","sharp","royale","sd","dx"};
     if(!test){set("CBR_OUTPUT_FPS","60");set("CBR_LOW_LATENCY","0");}
-    bool fastCores=true, preferGame=true, wide=false, hud=false, hideSight=false;
+    bool fastCores=true, preferGame=true, wide=false, ultra=false, hud=false, hideSight=false;
     std::ifstream settings("cobra.ini");
     for(std::string line;std::getline(settings,line);){
         auto pos=line.find('=');
@@ -733,7 +733,7 @@ static void setupCobra(bool test) {
         if(name.empty()||name.size()>48||value.size()>48||name.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")!=std::string::npos) continue;
         if(name=="PERFORMANCE_CORES")fastCores=value!="0";
         else if(name=="PREFER_GAME")preferGame=value!="0";
-        else if(name=="COBRA_WIDE")wide=value=="1";
+        else if(name=="COBRA_WIDE"){ultra=value=="2";wide=ultra || value=="1";}
         else if(name=="COBRA_HUD")hud=value=="1";
         else if(name=="COBRA_OUTPUT_FPS")set("CBR_OUTPUT_FPS",value);
         else if(name=="COBRA_LOW_LATENCY")set("CBR_LOW_LATENCY",value=="1"?"1":"0");
@@ -778,6 +778,7 @@ static void setupCobra(bool test) {
     if(!cbrSide && option("CBR_CABINET"))set("VPN3_WINDOW_MODE","0");
     const auto border=std::getenv(cbrSide==2?"CBR_FRAME2":"CBR_FRAME1");
     if(border)set("VPN3_SINDEN_BORDER",border);
+    set("CBR_ULTRAWIDE",ultra && !cbrSide?"1":"");
     set("CBR_WIDE",wide && !cbrSide?"1":"");
     set("CBR_HUD",hud?"1":"");
     if(!explicitSecond)hideSecond=hideSight;

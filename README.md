@@ -6,7 +6,17 @@ CBR2 World Ver. B · Windows x64 · Release Candidate 2 · Unofficial community 
 
 Step out of cover, line up a Psycho-Gun shot and duck back just before the return fire hits. Play at your desk with a mouse, give a friend a second screen, or build a two-gun cabinet with independent aim calibration and recoil.
 
-**4K · 144 FPS solo output · Arcade Safe widescreen · HD HUD · Virtual Psycho-Gun Cards**
+**4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
+
+## New in this RC2 update
+
+**See more of the fight.** In Story 2-2, watch enemies come into view on either side of the cockpit. The experimental **21:9 Solo** camera opens up the sides of the 3D scene while keeping the same vertical field of view. Menus and movies stay centered in 16:9.
+
+**Put two players on one big screen.** Choose **Two Players → Display layout** on a shared display. **Fill** stretches each view to cover its half without cropping. **Fit** keeps the original proportions with bars where needed. **Windowed** opens two separate windows. The launcher remembers your choice. Player 1 is on the left and Player 2 is on the right.
+
+**Two fixes for widescreen players.** In 16:9 and 21:9, the cockpit frame in Story 2-2 now reaches the edges. The instruments appear wider, especially in 21:9. During the Ironhead fight in Story 3-1, brief gaps in camera or HUD updates no longer immediately switch the view back to a narrower format.
+
+**Already using RC2?** This update changes both the launcher and the game runtime. Back up your cards and settings before installing into a new folder. Keep the old folder until you have checked your progress. Setup still detects the BIOS and disk image next to the program card when there is a single matching image.
 
 [Install RC2](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
@@ -14,9 +24,17 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 Put both views side by side on one monitor, give each player a display, or link two PCs over **LAN**. Pair two light guns, two mice or two XInput controllers. Playing with one mouse and one gamepad? There's a preset for that too. Local two-player and LAN play are in **beta**.
 
+Select **Start both**, then follow the on-screen instructions to enter **Link Play** on both sides. The shared-screen layout leaves dual-monitor and LAN play unchanged. Check both players' aim in **Input Test** after switching layouts.
+
+## Ultrawide solo play (experimental)
+
+In **Settings**, choose **21:9 Solo** under **Aspect ratio**, save and start a solo game. The camera widens during supported gameplay. Menus and videos keep the 16:9 presentation with side bars on an ultrawide display. On a 16:9 monitor, expect bars above and below the wider gameplay view. Check aim after switching. If you see objects appear late at the edges or unexpected aspect changes, switch back to **16:9 Safe**.
+
+An automated 3440 × 1440 test reached the ranking screen after all ten areas. We then retested the cockpit and Ironhead fixes in 2560 × 1440 and 3440 × 1440. These accelerated checks covered gameplay and framing. Performance and physical light gun alignment depend on your setup.
+
 ## From a 4:3 CRT to a 4K display
 
-Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Arcade Safe**. Turn on **HD HUD** and RC2 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC2 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
 
 In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
 
@@ -45,6 +63,8 @@ Want another shot at Story 5? **Practice** gives you a temporary card with **all
 Choose **Portable installation** to keep the game, cards, settings and shader cache together in one movable folder. Start with a Light, Balanced or High graphics preset, then fine-tune the picture in Window, Borderless or Fullscreen mode.
 
 ## Support the project
+
+The optional **Buy me a coffee** button in the launcher opens the project’s Ko-fi page in your browser.
 
 Enjoying Cobra The Arcade? If you'd like to help me keep testing light guns, chasing down frame drops and bringing more arcade games to PC, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sveakungen). Every contribution is optional. Thanks for playing and sharing your feedback!
 

@@ -2719,6 +2719,10 @@ void GSDevice11::PresentRect(GSTexture* sTex, const GSVector4& sRect, GSTexture*
 			{l, t + w, l + w, b - w}, {r - w, t + w, r, b - w}};
 		constexpr float white[] = {1, 1, 1, 1};
 		m_ctx->ClearView(m_swap_chain_rtv.get(), white, strips, static_cast<UINT>(std::size(strips)));
+	}
+	// Split-screen uses this viewport even without a Sinden border.
+	if (frame.width > 0 && frame.height > 0)
+	{
 		target = GSVector4(static_cast<float>(frame.x), static_cast<float>(frame.y),
 			static_cast<float>(frame.x + frame.width), static_cast<float>(frame.y + frame.height));
 	}
@@ -4358,6 +4362,48 @@ if (!tc4wide::replaying && config.tex && config.verts &&
     }
 }
 
+// Story 2-2 draws the cockpit as a separate near-field model. Undo the
+// horizontal camera expansion only for its frame, controls and glass.
+// The same materials occur on the distant vehicle in the intro.
+if(!tc4wide::replaying && config.rt && config.tex && !config.pal && !config.ps.fst &&
+   config.verts && config.nverts>=3 && config.verts[0].XYZ.Z>600000u &&
+   cbrwide::test().enabled && tc4wide::active.load(std::memory_order_relaxed)) {
+    const auto it=safeKeys.find(config.tex);
+    const auto size=config.tex->GetSize();
+    const auto cockpit=[&](unsigned key){
+        switch(key){
+        case 0x684b9449u: case 0x76975c00u: case 0x607fea08u:
+        case 0x3c401025u: case 0xec844eceu: return size.x==128 && size.y==64;
+        case 0x1d2a964bu: case 0x5e632cd2u: return size.x==64 && size.y==32;
+        case 0xae0f4d05u: case 0x3e3bfcacu: return size.x==32 && size.y==16;
+        case 0xc1415fd7u: case 0x9e8a82edu: return size.x==64 && size.y==64;
+        default: return false;
+        }
+    };
+    if(it!=safeKeys.end() && cockpit(it->second)){
+        const auto ratio=config.rt->GetWidth()*config.cb_vs.vertex_scale.x*8.0;
+        const int k=int(std::lround(ratio));
+        if(k>=1 && k<=8 && std::abs(ratio-k)<.02 && config.scissor.x>=0 &&
+           config.scissor.z<=640*k && config.scissor.w<=224*k){
+            auto draw=config;
+            auto& vs=draw.cb_vs;
+            const float centre=5120.f*vs.vertex_scale.x;
+            const float sx=1.f/cbrwide::cameraScale();
+            vs.vertex_scale.x*=sx;
+            vs.vertex_offset.x=(vs.vertex_offset.x-1.f)*sx+1.f-(1.f-sx)*centre;
+            // Expand the dirty rectangle as well, never the game's scissor.
+            draw.drawarea.x=std::max(draw.scissor.x,int(std::floor(320*k+(config.drawarea.x-320*k)*sx)));
+            draw.drawarea.z=std::min(draw.scissor.z,int(std::ceil(320*k+(config.drawarea.z-320*k)*sx)));
+            if(draw.drawarea.z<=draw.drawarea.x)return;
+            tc4wide::replaying=true;
+            RenderHW(draw);
+            tc4wide::replaying=false;
+            config.colclip_update_area=draw.colclip_update_area;
+            return;
+        }
+    }
+}
+
 // Inside the CBR2 GSDevice11::RenderHW object. Do not retain TC4's
 // menu, movie, scope, soldier or Continue branches in this method.
 if(!tc4wide::replaying && config.tex && config.verts && config.nverts &&
@@ -4411,10 +4457,11 @@ if(!tc4wide::replaying && config.tex && config.verts && config.nverts &&
             auto draw=config;
             auto& vs=draw.cb_vs;
             const float centre=5120.f*vs.vertex_scale.x;
-            vs.vertex_scale.x*=.75f;
-            vs.vertex_offset.x=(vs.vertex_offset.x-1.f)*.75f+1.f-.25f*centre;
-            auto left=[&](int a){return 80*k+3*a/4;};
-            auto right=[&](int a){return 80*k+(3*a+3)/4;};
+            const float sx=cbrwide::cameraScale();
+            vs.vertex_scale.x*=sx;
+            vs.vertex_offset.x=(vs.vertex_offset.x-1.f)*sx+1.f-(1.f-sx)*centre;
+            auto left=[&](int a){return int(std::floor(320*k+(a-320*k)*sx));};
+            auto right=[&](int a){return int(std::ceil(320*k+(a-320*k)*sx));};
             draw.scissor.x=left(clip.x);draw.scissor.z=right(clip.z);
             draw.drawarea.x=left(area.x);draw.drawarea.z=right(area.z);
             if(trial.trace) {

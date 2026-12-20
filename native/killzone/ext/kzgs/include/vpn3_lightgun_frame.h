@@ -41,8 +41,10 @@ enum class SplitScreen { Off, Fit, Fill };
 inline SplitScreen splitScreen()
 {
     static const auto mode = [] {
-        const auto* value = std::getenv("TC4_SPLIT_SCREEN");
-        if (!value || !std::getenv("TC4_LINK_LOCAL")) return SplitScreen::Off;
+        const auto* value = std::getenv("CBR_PAIR_SPLIT");
+        const auto* side = std::getenv("CBR_PAIR_SIDE");
+        if (!value || !side || (std::string_view(side) != "1" && std::string_view(side) != "2") ||
+            std::getenv("CBR_PAIR_LAN")) return SplitScreen::Off;
         const std::string_view choice(value);
         return choice == "fit" ? SplitScreen::Fit : choice == "fill" ? SplitScreen::Fill : SplitScreen::Off;
     }();
@@ -68,6 +70,13 @@ inline LightgunFrame lightgunFrame(int width, int height, int strength,
     const int padding = black + white;
     if (split == SplitScreen::Fill)
         return {black, white, padding, padding, width - 2 * padding, height - 2 * padding};
+    if (ratioWidth==21) {
+        const double ratio=width/double(height);
+        const double ar=(ratio>=2.30 && ratio<=2.41)?ratio:21./9.;
+        const int w=std::min(width-2*padding,int((height-2*padding)*ar+.5));
+        const int h=std::min(height-2*padding,int(w/ar+.5));
+        return {black,white,(width-w)/2,(height-h)/2,w,h};
+    }
     const int ratioHeight = ratioWidth == 4 ? 3 : 9;
     const int scale = std::min((width - 2 * padding) / ratioWidth, (height - 2 * padding) / ratioHeight);
     const int imageWidth = ratioWidth * scale;

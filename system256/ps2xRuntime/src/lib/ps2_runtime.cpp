@@ -1875,7 +1875,8 @@ bool PS2Runtime::initialize(const char *title)
         const bool probePresentSize = hiddenProbe && std::getenv("VPN3_TEST_PRESENT_SIZE");
         const bool arcadeWindow = !hiddenProbe && std::getenv("VPN3_PLAY") && std::getenv("VPN3_RESOLUTION");
         const bool startFullscreen = arcadeWindow && cbrWindowMode() != 2;
-        if (probePresentSize)
+        const bool sharedScreen = arcadeWindow && vpn3::splitScreen() != vpn3::SplitScreen::Off;
+        if (probePresentSize || sharedScreen)
             windowFlags |= FLAG_WINDOW_UNDECORATED;
         if (startFullscreen)
             windowFlags |= FLAG_WINDOW_HIDDEN;
@@ -1886,7 +1887,7 @@ bool PS2Runtime::initialize(const char *title)
         if (probePresentSize)
         {
             const auto &resolution = vpn3::selectedResolution();
-            InitWindow(resolution.width, resolution.height, title);
+            InitWindow(cbrwide::test().ultra ? resolution.height*7/3 : resolution.width, resolution.height, title);
         }
         else
 #endif
@@ -1895,7 +1896,17 @@ bool PS2Runtime::initialize(const char *title)
         if (arcadeWindow)
         {
             const auto &resolution = vpn3::selectedResolution();
-            cbrSetWindowMode(cbrWindowMode());
+            if (sharedScreen) {
+                const int monitor = GetCurrentMonitor();
+                const auto origin = GetMonitorPosition(monitor);
+                const int full = GetMonitorWidth(monitor);
+                const int half = full / 2;
+                const bool right = std::getenv("CBR_PAIR_SIDE")[0]=='2';
+                SetWindowSize(right ? full-half : half, GetMonitorHeight(monitor));
+                SetWindowPosition(static_cast<int>(origin.x)+(right?half:0),static_cast<int>(origin.y));
+                std::fprintf(stderr,"[CBR split] P%s %s client=%dx%d\n",std::getenv("CBR_PAIR_SIDE"),
+                    std::getenv("CBR_PAIR_SPLIT"),GetScreenWidth(),GetScreenHeight());
+            } else cbrSetWindowMode(cbrWindowMode());
             setVpn3ResolutionTitle(resolution);
             if (startFullscreen)
             {
@@ -2617,7 +2628,7 @@ bool PS2Runtime::dispatchGuestBranch(uint8_t *rdram,
                         getRegU32(ctx,4),getRegU32(ctx,5),getRegU32(ctx,16),getRegU32(ctx,17),
                         getRegU32(ctx,20),getRegU32(ctx,21));
         if(sourcePc==0x1467E4u)
-            vpn3::lightgunAspectWidth().store(cbrwide::displayWide()?16:4);
+            vpn3::lightgunAspectWidth().store(cbrwide::displayWide()?(cbrwide::ultraView()?21:16):4);
         break;
     default: break;
     }
@@ -3688,7 +3699,7 @@ void PS2Runtime::updateVpn3SmokeInput(const uint8_t *rdram, uint64_t frame)
         tc4wide::tick.store(frame);
 
         cbrwide::onFrame(frame);
-        vpn3::lightgunAspectWidth().store(cbrwide::displayWide()?16:4);
+        vpn3::lightgunAspectWidth().store(cbrwide::displayWide()?(cbrwide::ultraView()?21:16):4);
         static const bool hidden=std::getenv("VPN3_HIDDEN_PROBE")!=nullptr;
         if(hidden){
             // Use the ordinary key mapping in isolated, muted benchmark runs.
@@ -4262,13 +4273,13 @@ void PS2Runtime::run()
                 const double sw=std::max(1,GetScreenWidth()),sh=std::max(1,GetScreenHeight());
                 const double rw=std::max(1,GetRenderWidth()),rh=std::max(1,GetRenderHeight());
                 // A paused title screen may still be 4:3 while the chosen game mode is wide.
-                const int oldAspect=vpn3::lightgunAspectWidth().exchange(d.wide?16:4);
+                const int oldAspect=vpn3::lightgunAspectWidth().exchange(d.wide?(cbrwide::ultraView()?21:16):4);
                 const auto border=vpn3::lightgunFrame(int(rw),int(rh),vpn3::lightgunBorderStrength());
                 vpn3::lightgunAspectWidth().store(oldAspect);
-                const double aspect=d.wide?16./9.:4./3.;
+                const double aspect=d.wide?cbrwide::wideRatio():4./3.;
                 const double h=std::min(sh,sw/aspect),w=h*aspect;
                 vpn3::Viewport view{(sw-w)*.5,(sh-h)*.5,w,h};
-                if(border.white)view={border.x*sw/rw,border.y*sh/rh,border.width*sw/rw,border.height*sh/rh};
+                if(border.width>0 && border.height>0)view={border.x*sw/rw,border.y*sh/rh,border.width*sw/rw,border.height*sh/rh};
                 d.x=float(view.x/sw);d.y=float(view.y/sh);d.w=float(view.width/sw);d.h=float(view.height/sh);
                 auto sample=[&](int index, const TC4Input& device, char mode, int rawMode,
                                 bool autoPad, bool dedicatedPad, const auto& keys) {
@@ -4736,7 +4747,11 @@ void PS2Runtime::run()
         const float srcHeight = static_cast<float>(std::max<uint32_t>(1u, presentHeight));
         const float screenWidth = static_cast<float>(GetScreenWidth());
         const float screenHeight = static_cast<float>(GetScreenHeight());
-        const float renderWidth = (arcadePlay || gpuPresentation) ? srcHeight * (cbrwide::displayWide()?(16.f/9.f):vpn3::selectedAspect()) : srcWidth;
+        if(cbrwide::test().ultra && screenHeight>0) {
+            const float ar=screenWidth/screenHeight;
+            cbrwide::panelRatio.store(ar>=2.30f && ar<=2.41f?ar:21.f/9.f);
+        }
+        const float renderWidth = (arcadePlay || gpuPresentation) ? srcHeight * (cbrwide::displayWide()?cbrwide::wideRatio():vpn3::selectedAspect()) : srcWidth;
         const float scale = std::min(screenWidth / renderWidth, screenHeight / srcHeight);
         const float dstWidth = renderWidth * scale;
         const float dstHeight = srcHeight * scale;
@@ -4753,7 +4768,7 @@ void PS2Runtime::run()
             const double pixelHeight = GetRenderHeight();
             const auto view = vpn3::lightgunFrame(static_cast<int>(pixelWidth), static_cast<int>(pixelHeight),
                                                   vpn3::lightgunBorderStrength());
-            if (view.white)
+            if (view.width > 0 && view.height > 0)
             {
                 const double xScale = screenWidth / pixelWidth;
                 const double yScale = screenHeight / pixelHeight;
@@ -5021,4 +5036,5 @@ void PS2Runtime::run()
 #endif
 }
 
+extern "C" float cbrWideRatio() noexcept { return cbrwide::wideRatio(); }
 extern "C" bool cbrDisplayWide() noexcept { return cbrwide::displayWide(); }
