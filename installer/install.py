@@ -23,8 +23,6 @@ def main():
  args=parser.parse_args()
  target=args.output.absolute()
  check(not os.path.lexists(target) and target.parent.is_dir(),'Choose a new folder under an existing directory.')
- check(args.dump.is_dir(),'Select the folder containing the original CBR2 program card (.bin.gz).')
- check(sum(p.is_file() for p in args.dump.glob('*CBR2*.bin.gz'))==1,'The card folder must contain one CBR2 program card, for example NM00021 CBR2, Ver.B a026081331195a.bin.gz.')
  if args.raw:
   args.chdman=converter()
   check(args.raw.is_file() and args.raw.name.lower().endswith('.img.gz'),'Select the compressed CBR1-HA disk image (.img.gz).')
@@ -36,8 +34,9 @@ def main():
  gen=runpy.run_path(str(root/'guest-tools/build_guests.py'))
  print('Checking the World Ver. B card, BIOS and disk...',flush=True)
  check(args.bios.is_file() and args.bios.stat().st_size==2097152 and hashlib.sha256(args.bios.read_bytes()).hexdigest()=='5ec8cacdc07583691e12d8260be8359c43980429edd455878508faa5d0644ed0','The BIOS does not match the supported System 256 r27v1602f.8g (2 MiB, uncompressed).')
+ args.dump=prep['program_card'](args.dump)
  try:elf=prep['initial_data'](args.dump,args.bios)['CBR2.elf']
- except Exception as ex:raise ValueError('Check your CBR2 World Ver. B program card. Keep the original .bin.gz compressed. Renaming a CBR1 dump will not work.') from ex
+ except Exception as ex:raise ValueError('Check your CBR2 World Ver. B program card. Use an original 8,650,752-byte card with ECC, raw or gzip-compressed. A CBR1 card or player save will not work.') from ex
  if args.chd:
   try:prep['header'](args.chd)
   except Exception as ex:raise ValueError('The selected disk does not match the supported CBR1-HA CHD v5.') from ex

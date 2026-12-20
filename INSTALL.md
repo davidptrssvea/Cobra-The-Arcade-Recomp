@@ -6,7 +6,17 @@ Both voice tracks are on the World disk. After installation, select **Settings >
 
 ## Three files, four fields
 
-**What is the Card folder?** It holds the original arcade program card dump. You need this file in addition to the hard disk image and BIOS. Virtual player cards store your progress and are created in the game. You do not need a player save to install.
+**Program card** is the original CBR2 World Ver. B arcade card. Click **File** to select it directly or **Folder** to scan the folder containing it. The installer accepts raw or gzip-compressed cards with ECC (8,650,752 bytes uncompressed). You can leave the filename and compression as they are.
+
+### Example with a prepared disk
+
+```text
+NM00021/
+    NM00021.ps2
+    NM00021.chd
+```
+
+Choose **File → NM00021.ps2** or **Folder → NM00021**. Setup detects the CHD. Browse for your System 256 BIOS if it is stored elsewhere. Leave any `proverb.elf`, `sram.bin`, `title.txt` and `.acgame` files alone. You do not need to select them or create a player save.
 
 ### Example folder layout
 
@@ -17,7 +27,7 @@ Arcade files/
     NM00021 CBR1-HA (HDD).img.gz
 ```
 
-**Quick setup** — Put all three files in the same folder and select it with **Browse** next to **Card folder**. Setup fills in the BIOS and hard disk paths automatically. Check the detected files, confirm the destination and click **Install**.
+**Quick setup** — Put all three files in the same folder and select it with **Folder** next to **Program card**. Setup fills in the BIOS and hard disk paths automatically. Check the detected files, confirm the destination and click **Install**.
 
 Setup looks in that folder only. It recognizes the BIOS by its name and looks for one disk image. If both formats or multiple disk images are present, choose the correct image manually. Changing the card folder refreshes automatically detected paths and preserves manual selections. Setup verifies the file contents during installation.
 
@@ -25,7 +35,7 @@ If you already have the matching `disk.chd`, use it in place of the `.img.gz` fi
 
 | Setup field | What to select |
 | --- | --- |
-| 1. Card folder | Click **Browse** and choose the **Arcade files** folder shown above. It must directly contain exactly one `*CBR2*.bin.gz` file. You can also paste the full path to that file. |
+| 1. Program card | Choose a `.ps2`, `.bin`, `.ps2.gz` or `.bin.gz` file, or the folder that contains it. You can also paste a path. |
 | 2. System 256 BIOS file | Select `r27v1602f.8g` (2 MiB, uncompressed). |
 | 3. Hard disk file | Select `NM00021 CBR1-HA (HDD).img.gz` or the matching `disk.chd`. Setup includes the converter. |
 | 4. New installation folder | Keep the default or choose an existing parent directory. Setup creates a new `CBR2-World` folder. Leave that final folder uncreated. |
@@ -35,8 +45,8 @@ If you already have the matching `disk.chd`, use it in place of the `.img.gz` fi
 ### If Setup cannot find the card
 
 - Check your own arcade backup for `NM00021 CBR2, Ver.B a026081331195a.bin.gz`. This is an example of a matching name. Setup checks the contents too.
-- Keep the `.bin.gz` and `.img.gz` files compressed. If they came in a ZIP, extract the outer ZIP only. Select the folder immediately containing the card file.
-- If you have more than one matching dump, copy just the correct compressed card into a separate folder and select that folder.
+- Leave the raw disk as `.img.gz`. If files came in a ZIP, extract the outer ZIP first.
+- If there are multiple card files, use **File** to select the correct one directly.
 - If your backup contains only the HDD and BIOS, you still need the program card dump from your own CBR2 World Ver. B arcade hardware. Setup cannot generate it.
 
 ## File verification
@@ -48,7 +58,7 @@ The supported CHD v5 is 2,093,274,714 bytes with SHA-256 `4adb9af30fb9b39cb94c97
 ## Run Setup
 
 1. Extract the release ZIP. Verify the unsigned installer against SHA256SUMS.txt using PowerShell in the extracted folder with `Get-FileHash .\Cobra-The-Arcade-Windows-Setup.exe`. Run only a copy from a trusted source.
-2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Choose the card folder, check the detected paths and browse for any missing files.
+2. Open **Cobra-The-Arcade-Windows-Setup.exe** as a normal user. Choose the program card file or folder, check the detected paths and browse for any missing files.
 3. Enter a **new folder name** under an existing directory. Do not create the final folder yourself. Setup will refuse to replace an existing installation.
 4. Click **Install**. Leave Setup open while it compiles both game modules and checks the files. This can take several minutes. Raw conversion takes longer. No system Python or compiler installation is needed.
 5. After completion, open **CobraLauncher.exe** in the new folder. See [README.md](README.md) for controls and virtual card setup.
@@ -57,7 +67,7 @@ The bundled converter is the unmodified Windows x64 `chdman.exe` from MAME 0.272
 
 ## If installation stops
 
-Check the revision and hashes above. Keep the card and raw disk compressed and the BIOS uncompressed. For build errors check disk space, the Microsoft Visual C++ x64 runtime and the installer checksum. Retry using a short path. Setup reads your original files and writes the installation separately.
+Check the revision and hashes above. Keep the raw disk compressed and the BIOS uncompressed. For build errors check disk space, the Microsoft Visual C++ x64 runtime and the installer checksum. Retry using a short path. Setup reads your original files and writes the installation separately.
 
 To uninstall, close the launcher and game, back up your progress and remove only the installation folder. Keep your original dumps.
 

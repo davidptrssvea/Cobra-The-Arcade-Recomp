@@ -21,10 +21,26 @@ def require(ok, message):
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
-def one(root,mask):
-    files=[f for f in root.glob(mask) if f.is_file()]
-    require(len(files)==1,'Förväntade en fil som matchar '+mask)
-    return files[0]
+def program_card(source):
+    def supported(p):
+        return p.is_file() and p.name.lower().endswith(('.ps2','.bin','.ps2.gz','.bin.gz'))
+    if source.is_dir():
+        matches=[p for p in source.iterdir() if supported(p) and 'cbr1' not in p.name.lower()
+                 and (p.suffix.lower()!='.bin' or p.stat().st_size==CARD_SIZE)]
+        require(len(matches)==1,'Select one World Ver. B program card using File.')
+        source=matches[0]
+    require(supported(source),'Choose a program card (.ps2, .bin, .ps2.gz or .bin.gz).')
+    return source
+
+def read_card(source):
+    path=program_card(source)
+    with path.open('rb') as raw:
+        compressed=raw.read(2)==bytes((0x1f,0x8b))
+        raw.seek(0)
+        if compressed:
+            with gzip.GzipFile(fileobj=raw) as stream:
+                return stream.read(CARD_SIZE+1)
+        return raw.read(CARD_SIZE+1)
 
 def from_card(card):
     require(len(card)==CARD_SIZE and sha(card)=='aaaca41a454d0c4bab862c57feae19e41bb72db5df8ec02554ddfc24a3f5fd8f',
@@ -86,8 +102,7 @@ def iop_modules(iop):
     return selected
 
 def initial_data(source,bios):
-    with gzip.open(one(source,'*CBR2*.bin.gz'),'rb') as f:
-        card=f.read(CARD_SIZE+1)
+    card=read_card(source)
     files=from_card(card)
     elf=files.pop('CBRLOAD')
     require(sha(elf)=='61876aaebfd02ad8793ac9b887ee01432d91e8f47c896d5e50e8678fa8f34e89','Fel version av CBRLOAD.')
@@ -156,7 +171,7 @@ def prepare(a):
     require(parent.is_dir() and dest.name not in ('.','..',''),'Ogiltigt mål.')
     source=a.dump.resolve(strict=True)
     modules=a.modules.resolve(strict=True)
-    require(source.is_dir() and modules.is_dir(),'Ange kataloger för dump och moduler.')
+    require(modules.is_dir(),'Select the modules directory.')
     if a.chd:
         header(a.chd)
     else:
