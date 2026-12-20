@@ -1,5 +1,6 @@
 extern "C" unsigned cbrCabinetSwitches();
 #include "cobra/meter.hpp"
+#include "cobra/dual_audio.hpp"
 #include <new>
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -48,6 +49,8 @@ class AtaDisk
     HMODULE library = nullptr;
     void* disk = nullptr;
     Read readHunk = nullptr;
+    cobra::DualAudio dualAudio;
+    bool japanese=false;
     Close closeDisk = nullptr;
     std::array<uint8_t, 8> registers{};
     std::vector<uint8_t> transfer;
@@ -176,6 +179,7 @@ class AtaDisk
                     fail();
                     return;
                 }
+                if(japanese)dualAudio.apply(index*32,block);
                 cachedHunks[slot] = index;
             }
             else
@@ -236,6 +240,9 @@ public:
         closeDisk = reinterpret_cast<Close>(GetProcAddress(library, "chd_close"));
         if (!open || !readHunk || !closeDisk || open(path, 1, nullptr, &disk) != 0)
             return;
+        const char* voice=std::getenv("CBR_JAPANESE");
+        if(voice && !std::strcmp(voice,"1") && sectors==78242976 && hunkBytes==65536)
+            japanese=dualAudio.init(disk,readHunk,std::getenv("CBR_AUDIO_TRACE")!=nullptr);
         constexpr size_t cacheCapacity = 8u * 1024u * 1024u;
         cachedHunks.resize(cacheCapacity / hunkBytes, UINT32_MAX);
         hunkCache.resize(cachedHunks.size() * hunkBytes);

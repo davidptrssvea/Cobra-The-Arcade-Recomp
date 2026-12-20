@@ -510,7 +510,7 @@ namespace
                 if (split==std::string::npos) continue;
                 std::string key=line.substr(0,split);
                 for (auto& ch:key) if (ch>='A' && ch<='Z') ch=char(ch-'A'+'a');
-                if (key=="cobra_test_key" || key=="cobra_service_key" || key=="cobra_enter_key" || key=="window_mode" || key=="cobra_wide" || key=="cobra_hud" || key=="cobra_outputs" || key=="performance_cores" || key=="prefer_game")
+                if (key=="cobra_test_key" || key=="cobra_service_key" || key=="cobra_enter_key" || key=="window_mode" || key=="cobra_japanese" || key=="cobra_wide" || key=="cobra_hud" || key=="cobra_outputs" || key=="performance_cores" || key=="prefer_game")
                     out << line << '\n';
             }
         }

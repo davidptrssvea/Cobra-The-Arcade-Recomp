@@ -54,6 +54,8 @@ def compile_one(j):
     obj=unit(j)
     stamp=obj.with_suffix('.sha256')
     digest=hashlib.sha256(Path(source).read_bytes()+json.dumps(flags).encode()).hexdigest()
+    if Path(source).name=='iop_memory.cpp':
+        digest=hashlib.sha256(digest.encode()+Path('cobra/dual_audio.hpp').read_bytes()).hexdigest()
     if args.resume and obj.is_file() and stamp.exists() and stamp.read_text()==digest:
         return
     stamp.write_text('')

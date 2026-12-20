@@ -1,4 +1,4 @@
-"""Cobra The Arcade RC2. Offline setup helper for a new Windows directory."""
+"""Cobra The Arcade RC3. Offline setup helper for a new Windows directory."""
 from pathlib import Path
 import tempfile,sys,runpy,os,shutil,json,hashlib,argparse
 root=Path(__file__).resolve().parent
@@ -30,7 +30,7 @@ def main():
   check(args.raw.is_file() and args.raw.name.lower().endswith('.img.gz'),'Select the compressed CBR1-HA disk image (.img.gz).')
  required=50 if args.raw else 5
  check(shutil.disk_usage(target.parent).free>=required*1024**3,f'Free at least {required} GiB on the destination drive.'+(' Alternatively select a prepared CHD (5 GiB).' if args.raw else ''))
- print('Checking the RC2 program files...',flush=True)
+ print('Checking the RC3 program files...',flush=True)
  verify(root/'app')
  prep=runpy.run_path(str(root/'prepare.py'))
  gen=runpy.run_path(str(root/'guest-tools/build_guests.py'))

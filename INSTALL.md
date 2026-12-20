@@ -1,6 +1,8 @@
-# Installing Cobra The Arcade RC2
+# Installing Cobra The Arcade RC3
 
 Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and current graphics drivers. Use a short local NTFS path with write access. Allow at least 1 GiB of temporary space on the Windows drive and 5 GiB free at the destination for a prepared CHD. For the raw disk route, allow 50 GiB at the destination for conversion.
+
+Both voice tracks are on the World disk. After installation, select **Settings > Voices (English subtitles) > Japanese** in the launcher and choose **Save settings**. English is the default.
 
 ## Three files, four fields
 

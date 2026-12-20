@@ -724,6 +724,7 @@ static void setupCobra(bool test) {
     const char* crt[]={"off","arcade","soft","sharp","royale","sd","dx"};
     if(!test){set("CBR_OUTPUT_FPS","60");set("CBR_LOW_LATENCY","0");}
     bool fastCores=true, preferGame=true, wide=false, ultra=false, hud=false, hideSight=false;
+    if(!test)set("CBR_JAPANESE","0");
     std::ifstream settings("cobra.ini");
     for(std::string line;std::getline(settings,line);){
         auto pos=line.find('=');
@@ -734,6 +735,7 @@ static void setupCobra(bool test) {
         if(name=="PERFORMANCE_CORES")fastCores=value!="0";
         else if(name=="PREFER_GAME")preferGame=value!="0";
         else if(name=="COBRA_WIDE"){ultra=value=="2";wide=ultra || value=="1";}
+        else if(name=="COBRA_JAPANESE")set("CBR_JAPANESE",value=="1"?"1":"0");
         else if(name=="COBRA_HUD")hud=value=="1";
         else if(name=="COBRA_OUTPUT_FPS")set("CBR_OUTPUT_FPS",value);
         else if(name=="COBRA_LOW_LATENCY")set("CBR_LOW_LATENCY",value=="1"?"1":"0");

@@ -33,8 +33,8 @@ namespace CbrLauncher
         public int Selected;
         public const int Slots = 99;
         const int Bytes = 69;
-        public static readonly string[] Keys = { "resolution", "crt", "aa", "af", "vsync", "master", "cobra_wide", "cobra_hud", "window_mode", "cobra_hide_sight", "cobra_output_fps", "cobra_low_latency", "sight","p2_sight","sight_size","p2_sight_size","sight_thickness","p2_sight_thickness","cobra_p2_hide_sight","cobra_latency_meter" };
-        public static readonly string[] Defaults = { "720p", "0", "0", "16", "1", "75", "0", "0", "0", "0", "60", "0", "standard","red-square","100","100","100","100","0","0" };
+        public static readonly string[] Keys = { "resolution", "crt", "aa", "af", "vsync", "master", "cobra_wide", "cobra_hud", "window_mode", "cobra_hide_sight", "cobra_output_fps", "cobra_low_latency", "sight","p2_sight","sight_size","p2_sight_size","sight_thickness","p2_sight_thickness","cobra_p2_hide_sight","cobra_latency_meter","cobra_japanese" };
+        public static readonly string[] Defaults = { "720p", "0", "0", "16", "1", "75", "0", "0", "0", "0", "60", "0", "standard","red-square","100","100","100","100","0","0","0" };
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
         public Storage(string root)
         {
@@ -342,6 +342,7 @@ namespace CbrLauncher
             }
             if(!new[]{"60","90","120","144","0"}.Contains(result[10]))result[10]="60";
             if(result[6]!="1" && result[6]!="2")result[6]="0";
+            if(result[20]!="1")result[20]="0";
             if(result[11]!="1")result[11]="0";
             if(result[9]!="1")result[9]="0";
             if(!dict.ContainsKey(prefix+Keys[18]))result[18]=result[9];
@@ -1547,12 +1548,12 @@ namespace CbrLauncher
             AutomationProperties.SetName(slider,"Game volume");
             UI.Label(this,"Stereo · 48 kHz",864,280,130,14,UI.Muted);
             UI.Box(this,734,330,366,1,UI.Line,null,0);
-            UI.Label(this,"My settings profiles",734,347,368,17,UI.White,UI.Bold);
+            Choose("Voices (English subtitles)",20,new[]{"0","1"},new[]{"English","Japanese"},734,336,367);
             for(int i=1;i<=3;i++)
             {
                 int id=i;
                 var profile=store.Values(id);
-                int y=392+(i-1)*57;
+                int y=413+(i-1)*56;
                 UI.Label(this,"Profile "+id,734,y-2,160,16,UI.Text,UI.Bold);
                 UI.Label(this,profile==null?"Empty":Res(profile[0])+" · "+CMode(profile[1])+" · "+profile[5]+" %",
                         734,y+21,191,13,UI.Muted);
@@ -2207,7 +2208,7 @@ namespace CbrLauncher
             {
                 var files=new Storage(temp);
                 File.WriteAllText(files.Settings,"resolution=720p\r\n; unrecognized\r\nother=keep\r\n");
-                var v=files.Values(0);Test(v.Length==20 && v[10]=="60" && v[11]=="0" && v[8]=="0" && v[9]=="0");v[5]="75";files.Save(1,v);files.Save(0,files.Values(1));
+                var v=files.Values(0);Test(v.Length==21 && v[20]=="0" && v[10]=="60" && v[11]=="0" && v[8]=="0" && v[9]=="0");v[5]="75";files.Save(1,v);files.Save(0,files.Values(1));
                 Test(File.ReadAllText(files.Settings).Contains("other=keep")&&files.Values(0)[5]=="75");
                 Test(!files.Command().EnvironmentVariables.ContainsKey("CBR_CARD_FILE"));
                 v[6]="2";files.Save(0,v);Test(new Storage(temp).Values(0)[6]=="2");v[6]="0";files.Save(0,v);
@@ -2352,6 +2353,15 @@ namespace CbrLauncher
                 Test(checkPlayers[9]=="0" && checkPlayers[18]=="1" && checkPlayers[12]=="blue-circle"
                     && checkPlayers[13]=="red-square" && checkPlayers[15]=="147" && checkPlayers[19]=="1");
                 files.Save(0,v);menu.ShowPage(3);menu.Updates();Render(menu,root,"updates");menu.ShowPage(2);
+                foreach(var language in new[]{"Japanese","English"}){
+                    var voiceButton=Descendants<Button>(menu).Single(b=>AutomationProperties.GetName(b)=="Voices (English subtitles), "+language);
+                    voiceButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Descendants<Button>(menu).Single(b=>AutomationProperties.GetName(b)=="Save settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    var expected=language=="Japanese"?"1":"0";
+                    Test(new Storage(temp).Values(0)[20]==expected);
+                    files.Save(1,files.Values(0));Test(new Storage(temp).Values(1)[20]==expected);
+                    menu.ShowPage(2);
+                }
                 foreach(var m in new[]{"1","2","0"}){
                     var label=m=="1"?"Fullscreen":m=="2"?"Window":"Borderless";
                     var button=Descendants<Button>(menu).Single(b=>AutomationProperties.GetName(b)=="Window mode, "+label);
@@ -2593,7 +2603,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC2 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC3 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{
