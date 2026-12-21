@@ -979,62 +979,7 @@ namespace CbrLauncher
         static readonly string[] crt={"Off","Arcade","Soft","Sharp","Royale","SD","DX"};
         static readonly string[] resolutions={"original","720p","1080p","4k"};
         static readonly string[] resLabels={"Original","720p","1080p","4K"};
-        // Local graphical cover for builds which do not embed a screenshot.
-        static void WorldOrbit(Border panel)
-        {
-            var c=new Canvas{Width=751,Height=413,ClipToBounds=true};
-            c.Background=UI.Fade("#10152F","#220F36",44);
-            UI.Stars(c,4,0,746,410,238);
-            var art=new DrawingGroup();
-            using(var g=art.Open())
-            {
-                var center=new Point(417,200);
-                var glow=new RadialGradientBrush(UI.Color("#995447CA").Color,Colors.Transparent);
-                g.DrawEllipse(glow,null,center,314,285);
-                for(int j=0;j<3;j++)
-                {
-                    g.PushTransform(new RotateTransform(-27,417,200));
-                    g.DrawEllipse(null,new Pen(UI.Color(j==0?"#8D8F81ED":"#508F81ED"),j==0?1.4:1),
-                                   center,291+j*30,69+j*20);
-                    g.Pop();
-                }
-                var sun=new Rect(266,49,302,302);
-                g.PushClip(new EllipseGeometry(sun));
-                var light=UI.Fade("#FFE08A","#FF4E3D",90);
-                light.GradientStops.Add(new GradientStop(UI.Color("#FF9837").Color,.40));
-                g.DrawRectangle(light,null,sun);
-                for(int i=0;i<15;i++)
-                {
-                    g.DrawRectangle(UI.Color("#161530"),null,new Rect(256,210+11*i,330,1.3+i*.62));
-                }
-                g.Pop();
-                g.PushTransform(new RotateTransform(-27,417,200));
-                for(int j=0;j<3;j++)
-                {
-                    double y=223+j*12;
-                    var curve=new StreamGeometry();
-                    using(var s=curve.Open())
-                    {
-                        s.BeginFigure(new Point(120,196+j*7),true,true);
-                        s.BezierTo(new Point(182,y+35),new Point(632,y+47),new Point(720,184+j*5),true,true);
-                        s.BezierTo(new Point(635,y+23),new Point(206,y+12),new Point(120,196+j*7),true,true);
-                    }
-                    g.DrawGeometry(UI.Color(new[]{"#FFF1C7","#FFBA57","#FD614A"}[j]),null,curve);
-                }
-                g.Pop();
-                foreach(var star in new[]{new Point(236,120),new Point(609,227),new Point(531,28),new Point(565,350)})
-                {
-                    var p=new Pen(UI.Color("#FFE7C1"),1.3);
-                    g.DrawLine(p,new Point(star.X-6,star.Y),new Point(star.X+6,star.Y));
-                    g.DrawLine(p,new Point(star.X,star.Y-8),new Point(star.X,star.Y+8));
-                    g.DrawEllipse(UI.Color("#FFF5DA"),null,star,2.4,2.4);
-                }
-            }
-            var image=new System.Windows.Shapes.Rectangle{Width=751,Height=413};
-            var b=new DrawingBrush(art){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,751,413)};
-            image.Fill=b;c.Children.Add(image);
-            panel.Child=c;
-        }
+        static readonly BitmapSource Cover=UI.Picture("orbit.png");
 
         public Menu(Window owner,Storage files,bool rendering)
         {
@@ -1190,25 +1135,12 @@ namespace CbrLauncher
         }
         void PlayPage()
         {
-            // Use the title image from the local run, excluding the previous session's counters.
-            UI.Box(this,34,101,1092,415,"#060711",null,18);
-            var art=UI.Box(this,374,102,751,413,"Transparent",null,17);
-            WorldOrbit(art);
-            var mask=UI.Fade("Transparent","Transparent");
-            mask.GradientStops.Add(new GradientStop(Colors.Transparent,.098));
-            mask.GradientStops.Add(new GradientStop(Colors.Black,.185));
-            mask.GradientStops.Add(new GradientStop(Colors.Black,.82));
-            mask.GradientStops.Add(new GradientStop(Colors.Transparent,.903));
-            art.OpacityMask=mask;
-            var shade=UI.Box(this,34,101,524,415,UI.Ink,null,18);
+            var art=UI.Box(this,34,101,1092,415,"#060711",null,18);
+            art.Background=new ImageBrush(Cover){Stretch=Stretch.UniformToFill};
+            var shade=UI.Box(this,34,101,580,415,UI.Ink,null,18);
             var fade=UI.Fade("#23213E","#00191637");
-            fade.GradientStops.Add(new GradientStop(UI.Color("#18172D").Color,.72));
+            fade.GradientStops.Add(new GradientStop(UI.Color("#F318172D").Color,.56));
             shade.Background=fade;
-            var rim=UI.Fade("#00060711","#060711");
-            rim.GradientStops.Add(new GradientStop(UI.Color("#060711").Color,.69));
-            UI.Box(this,955,102,171,413,"Transparent",null,17).Background=rim;
-            UI.Stars(this,1018,114,97,388,51);
-            UI.Stars(this,42,109,410,394,93);
             UI.Box(this,34,101,1092,415,"Transparent","#3C365C",18);
             int id=store.Selected;
             var state=store.State(id);
@@ -2603,7 +2535,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC3 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC4 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{

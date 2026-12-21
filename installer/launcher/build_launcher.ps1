@@ -66,6 +66,7 @@ foreach ($ref in 'WindowsBase','PresentationCore','PresentationFramework') {
     $options += "/reference:$framework\WPF\$ref.dll"
 }
 $options += "/reference:$framework\System.Xaml.dll"
+$options += "/resource:$root\orbit.png,orbit.png"
 if ($Preview) {
     $exe = Join-Path $assets 'Preview.exe'
     $options += @('/define:RENDER_ONLY','/target:exe')

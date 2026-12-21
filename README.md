@@ -1,6 +1,6 @@
 # Cobra The Arcade Recomp
 
-CBR2 World Ver. B · Windows x64 · Release Candidate 3 · Unofficial community project
+CBR2 World Ver. B · Windows x64 · Release Candidate 4 · Unofficial community project
 
 **Our most advanced and feature-complete arcade recomp yet.**
 
@@ -8,7 +8,13 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
-## New in RC3 · Dual Audio
+## New in RC4
+
+The Play screen now features an original space illustration embedded in the launcher. No image download or configuration is needed.
+
+![Cobra launcher background](https://raw.githubusercontent.com/davidptrssvea/Cobra-The-Arcade-Recomp/v0.2.0-rc4/installer/launcher/orbit.png)
+
+## Dual audio
 
 **Hear Cobra in Japanese and follow the story in English.** Open **Settings → Voices (English subtitles)**, choose **Japanese**, then **Save settings** and start a new session. Switch back to **English** the same way. Your choice is saved locally and in your settings profiles.
 
@@ -26,7 +32,7 @@ Both tracks come from your own **CBR2 World Ver. B** disk. No separate Japanese 
 
 **Already using RC2?** This update changes both the launcher and the game runtime. Back up your cards and settings before installing into a new folder. Keep the old folder until you have checked your progress. Setup still detects the BIOS and disk image next to the program card when there is a single matching image.
 
-[Install RC3](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
+[Install RC4](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
 ## Give Player 2 a screen of their own
 
@@ -48,7 +54,7 @@ Japanese mode uses the voice bank and movie audio on your own CBR2 World Ver. B 
 
 ## From a 4:3 CRT to a 4K display
 
-Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC3 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC4 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
 
 In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
 
@@ -111,7 +117,7 @@ With HD HUD enabled, the renderer builds higher-resolution versions of supported
 
 ## Keep your progress
 
-Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC3 has no public update feed.
+Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC4 has no public update feed.
 
 Share only the original release package. Your installed directory contains private game data. For bug reports include the RC number, Windows version, GPU and driver, display mode, refresh rate, input device, stage and steps to reproduce. Remove personal paths and never attach game data or saves.
 
