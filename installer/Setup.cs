@@ -31,7 +31,7 @@ class Setup : Form {
     }
     static void AddShortcut(string folder,string destination){
         if(String.IsNullOrEmpty(destination)||!Directory.Exists(destination))throw new IOException("Shortcut folder unavailable.");
-        string path=Path.Combine(destination,"Cobra The Arcade RC4.lnk");
+        string path=Path.Combine(destination,"Cobra The Arcade RC5.lnk");
         if(File.Exists(path))throw new IOException("An existing shortcut was kept.");
         Type type=Type.GetTypeFromProgID("WScript.Shell",true);
         object shell=Activator.CreateInstance(type);
@@ -194,7 +194,7 @@ class Setup : Form {
         StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;
         BackColor=Color.FromArgb(10,18,33);ForeColor=Color.White;
         Color gold=Color.FromArgb(255,195,66);
-        Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC4");
+        Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC5");
         Add(new Label(),26,62,650,26,"World Ver. B    •    Select a card file or folder to find the BIOS and disk nearby.");
         string[] labels={"1. Program card   •   CBR2 World Ver. B (.ps2, .bin, .ps2.gz or .bin.gz)","2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or disk.chd","4. New installation folder   •   Setup creates this folder"};
         for(int i=0;i<4;i++){
@@ -215,10 +215,18 @@ class Setup : Form {
         Add(desktop,350,402,316,28,"Create a desktop shortcut");
         var modeHint=new Label{ForeColor=Color.LightSteelBlue};
         Add(modeHint,28,436,640,48,"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.");
+        bool rememberMenu=shortcut.Checked,rememberDesktop=desktop.Checked;
         portable.CheckedChanged+=delegate{
             if(field[3].Text==StandardFolder || field[3].Text==PortableFolder)
                 field[3].Text=portable.Checked?PortableFolder:StandardFolder;
-            if(portable.Checked)shortcut.Checked=desktop.Checked=false;
+            if(portable.Checked){
+                rememberMenu=shortcut.Checked;
+                rememberDesktop=desktop.Checked;
+                shortcut.Checked=desktop.Checked=false;
+            }else{
+                shortcut.Checked=rememberMenu;
+                desktop.Checked=rememberDesktop;
+            }
             shortcut.Enabled=desktop.Enabled=!portable.Checked;
             modeHint.Text=portable.Checked?"Choose a writable folder on your drive. No shortcuts. To move the game, close it and copy the whole folder.":"Standard defaults to your local app folder. Cards, cache and settings stay in the game folder.";
         };
