@@ -8,6 +8,10 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
+## RC7 installer update · MAME CHD support
+
+Select your compatible standalone `cbr1-ha.chd` directly. Setup checks the disk data and automatically recompresses a private copy if needed. The original stays untouched. See [CHD requirements](INSTALL.md#can-i-use-a-mame-chd). Existing RC7 installations need no update.
+
 ## v0.2.0-rc7 · Windowed launcher and settings artwork
 
 The launcher and settings now share a centered, regular window. You can bring other apps in front of it. Your in-game display mode stays independent.

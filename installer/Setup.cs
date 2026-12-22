@@ -99,7 +99,7 @@ class Setup : Form {
         return Path.GetFullPath(card);
     }
     const string BiosHelp="Select your uncompressed 2 MiB System 256 BIOS file (r27v1602f.8g).";
-    const string DiskHelp="Select the CBR1-HA hard disk file, either "+DiskExample+" or a matching disk.chd.";
+    const string DiskHelp="Select the CBR1-HA hard disk file, either "+DiskExample+" or a compatible standalone CHD v5 such as cbr1-ha.chd.";
     const string OutputHelp="Enter a new installation folder under an existing directory. Setup creates the final folder for you.";
     string RequiredPath(int i,string help){
         var value=field[i].Text.Trim();
@@ -177,7 +177,7 @@ class Setup : Form {
                 }
             }
         }else using(var d=new OpenFileDialog()){
-            d.Filter=i==1?"System 256 BIOS|r27v1602f.8g|All files|*.*":"CBR1-HA hard disk|*.chd;*.img.gz|Prepared CHD|*.chd|Compressed raw disk|*.img.gz";
+            d.Filter=i==1?"System 256 BIOS|r27v1602f.8g|All files|*.*":"CBR1-HA hard disk|*.chd;*.img.gz|CBR1-HA CHD v5|*.chd|Compressed raw disk|*.img.gz";
             if(d.ShowDialog(this)==DialogResult.OK){field[i].Text=d.FileName;automatic[i]=false;}
         }
     }
@@ -196,7 +196,7 @@ class Setup : Form {
         Color gold=Color.FromArgb(255,195,66);
         Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC7");
         Add(new Label(),26,62,650,26,"World Ver. B    •    Select a card file or folder to find the BIOS and disk nearby.");
-        string[] labels={"1. Program card   •   CBR2 World Ver. B (.ps2, .bin, .ps2.gz or .bin.gz)","2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or disk.chd","4. New installation folder   •   Setup creates this folder"};
+        string[] labels={"1. Program card   •   CBR2 World Ver. B (.ps2, .bin, .ps2.gz or .bin.gz)","2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or cbr1-ha.chd","4. New installation folder   •   Setup creates this folder"};
         for(int i=0;i<4;i++){
             int y=100+68*i,j=i;
             Add(new Label(),26,y,640,23,labels[i]);

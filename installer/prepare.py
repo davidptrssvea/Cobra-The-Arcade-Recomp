@@ -120,14 +120,76 @@ def initial_data(source,bios):
 def reserve(path,minimum):
     require(shutil.disk_usage(path).free>=minimum,'För lite ledigt utrymme. Importen avbryts.')
 
+# Same 62-file map as EXPECTED, using logical bytes and SHA-256 for disk.chd.
+LOGICAL_EXPECTED = 'fd305a05da8712e13694f2cfc1503c2f52ab4b36e53c8d0a9748a1098989bafd'
+DISK_SHA256 = '6677ee680340fb628b75e41e05474715bc236dcca33010d8bf522371ad01879a'
+
 def header(chd):
-    require(chd.is_file(),'CHD-filen saknas.')
+    require(chd.is_file(),'The selected CHD file is missing.')
     with chd.open('rb') as f:
         data=f.read(124)
-    require(len(data)==124 and struct.unpack_from('>8sII',data)==(b'MComprHD',124,5)
-            and struct.unpack_from('>Q',data,32)[0]==DISK_SIZE and data[64:84].hex()==RAW_SHA1,
-            'Fel hårddisk. Välj NM00021 CBR1-HA i CHD v5.')
-    require(chd.stat().st_size==CHD_BYTES,'Avvikande CHD-storlek. Använd samma chdman-version och komprimering som i guiden.')
+    require(len(data)==124 and struct.unpack_from('>8sII',data)==(b'MComprHD',124,5),
+            'Expected a CHD v5 disk. Check the version and whether the file is complete.')
+    require(not any(data[104:124]),'Select a standalone CHD. This file needs a parent disk.')
+    logical=struct.unpack_from('>Q',data,32)[0]
+    hunk,unit=struct.unpack_from('>II',data,56)
+    require(logical==DISK_SIZE and unit==512,
+            f'CBR1-HA requires {DISK_SIZE:,} bytes and 512-byte sectors. Found {logical:,} bytes and {unit}-byte sectors.')
+    require(hunk and hunk%512==0 and (65536%hunk==0 or hunk%65536==0),
+            f'Unsupported CHD block size ({hunk} bytes). Select a compatible CHD or the original .img.gz.')
+    require(data[64:84].hex()==RAW_SHA1,
+            f'Wrong disk contents. Expected CBR1-HA Data SHA1 {RAW_SHA1}, found {data[64:84].hex()}. Recompression cannot change disk contents.')
+    return hunk
+
+def disk_digest(path, library):
+    # Read the converted file through the same CHD decoder used by the game.
+    import ctypes as c
+    lib=c.CDLL(str(library.resolve(strict=True)))
+    lib.chd_open.argtypes=(c.c_char_p,c.c_int,c.c_void_p,c.POINTER(c.c_void_p))
+    lib.chd_read.argtypes=(c.c_void_p,c.c_uint32,c.c_void_p)
+    lib.chd_close.argtypes=(c.c_void_p,)
+    lib.chd_close.restype=None
+    handle=c.c_void_p()
+    buf=c.create_string_buffer(65536)
+    digest=hashlib.sha256()
+    # Use a relative filename for chdr.dll even for Unicode setup paths.
+    previous=Path.cwd()
+    try:
+        os.chdir(path.parent)
+        require(lib.chd_open(path.name.encode('ascii'),1,None,c.byref(handle))==0,
+                'Cannot open the converted CHD with the game decoder.')
+        try:
+            for i in range((DISK_SIZE+65535)//65536):
+                require(lib.chd_read(handle,i,buf)==0,'Unreadable data in the converted CHD.')
+                digest.update(buf if (i+1)*65536<=DISK_SIZE else buf[:DISK_SIZE-i*65536])
+        finally:
+            lib.chd_close(handle)
+    finally:
+        os.chdir(previous)
+    return digest.hexdigest()
+
+def import_chd(source,tool,tmp,target):
+    hunk=header(source)
+    if hunk==65536 and source.stat().st_size==CHD_BYTES:
+        with source.open('rb') as f:
+            if hashlib.file_digest(f,'sha256').hexdigest()==CHD_SHA:
+                print('Copying verified CBR1-HA CHD without conversion.',flush=True)
+                shutil.copyfile(source,target)
+                return
+    print(f'Compatible CHD detected ({hunk:,}-byte blocks). Recompressing a private copy. This can take several minutes.',flush=True)
+    reserve(tmp,CHD_BYTES+(1<<30))
+    args=[tool,'copy','-i',source.resolve(strict=True),'-o',target,'-hs','65536','-c','zlib','-np','3']
+    with subprocess.Popen(args,cwd=tmp,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                          text=True,encoding='utf8',errors='replace',env=dict(os.environ,TEMP=str(tmp),TMP=str(tmp)),
+                          creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS) as proc:
+        threshold=10
+        for line in proc.stdout:
+            progress=re.search(r'(\d+)(?:\.\d+)?% complete',line)
+            if progress and int(progress[1])>=threshold:
+                print(f'CHD conversion: {progress[1]}%',flush=True)
+                threshold=int(progress[1])+10
+        require(proc.wait()==0,'CHD conversion failed. Check free space and verify your original disk with chdman verify.')
+    require(header(target)==65536,'CHD conversion did not produce the required 64 KiB blocks.')
 
 def make_chd(image,tool,tmp,target):
     # Sparse .raw is temporary. Keep the original .img.gz and source card read-only.
@@ -196,8 +258,7 @@ def prepare(a):
             shutil.copyfile(modules/key,stage/key)
         target=stage/'disk.chd'
         if a.chd:
-            print('Copying your CHD.',flush=True)
-            shutil.copyfile(a.chd,target)
+            import_chd(a.chd,a.chdman,temp,target)
         else:
             make_chd(a.raw,a.chdman.resolve(strict=True),temp,target)
         header(target)
@@ -208,9 +269,16 @@ def prepare(a):
             key=path.relative_to(stage).as_posix()
             with path.open('rb') as stream:
                 records[key]=[path.stat().st_size,hashlib.file_digest(stream,'sha256').hexdigest()]
-        require(records['disk.chd'][1]==CHD_SHA,'CHD-filen avviker från den kontrollerade utgåvan.')
+        expected=EXPECTED
+        if records['disk.chd']!=[CHD_BYTES,CHD_SHA]:
+            require(a.chd and header(target)==65536,'Unexpected output disk format.')
+            print('Verifying all logical disk data with the game decoder.',flush=True)
+            actual=disk_digest(target,a.decoder)
+            require(actual==DISK_SHA256,'The converted disk failed the CBR1-HA data check. Verify the source CHD.')
+            records['disk.chd']=[DISK_SIZE,actual]
+            expected=LOGICAL_EXPECTED
         fingerprint=sha(json.dumps(records,sort_keys=True,separators=(',',':')).encode('ascii'))
-        require(len(records)==62 and fingerprint==EXPECTED,'Fel innehåll i underlaget. Avbryter.')
+        require(len(records)==62 and fingerprint==expected,'Fel innehåll i underlaget. Avbryter.')
         require(not dest.exists(),'Målet skapades under importen.')
         stage.rename(dest)
     print('Verified 62 files.',flush=True)

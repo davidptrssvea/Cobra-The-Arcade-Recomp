@@ -23,8 +23,9 @@ def main():
  args=parser.parse_args()
  target=args.output.absolute()
  check(not os.path.lexists(target) and target.parent.is_dir(),'Choose a new folder under an existing directory.')
+ args.chdman=converter()
+ args.decoder=root/'app/chdr.dll'
  if args.raw:
-  args.chdman=converter()
   check(args.raw.is_file() and args.raw.name.lower().endswith('.img.gz'),'Select the compressed CBR1-HA disk image (.img.gz).')
  required=50 if args.raw else 5
  check(shutil.disk_usage(target.parent).free>=required*1024**3,f'Free at least {required} GiB on the destination drive.'+(' Alternatively select a prepared CHD (5 GiB).' if args.raw else ''))
@@ -38,8 +39,7 @@ def main():
  try:elf=prep['initial_data'](args.dump,args.bios)['CBR2.elf']
  except Exception as ex:raise ValueError('Check your CBR2 World Ver. B program card. Use an original 8,650,752-byte card with ECC, raw or gzip-compressed. A CBR1 card or player save will not work.') from ex
  if args.chd:
-  try:prep['header'](args.chd)
-  except Exception as ex:raise ValueError('The selected disk does not match the supported CBR1-HA CHD v5.') from ex
+  prep['header'](args.chd)
  with tempfile.TemporaryDirectory(dir=target.parent,prefix='CBR2-RC-') as name:
   tmp=Path(name)
   args.modules=tmp/'modules'
@@ -49,6 +49,9 @@ def main():
    gen['build'](elf,args.modules,recomp=root/'tools/ps2_recomp.exe',llvm=root/'tools/llvm-mingw',jobs=3)
   except Exception as ex:raise ValueError('Local compilation failed. Check free space, the Visual C++ x64 runtime and the installer checksum. Use a short local destination path.') from ex
   try:prep['prepare'](args)
+  except ValueError as ex:
+   if args.chd:raise
+   raise ValueError('Check the original CBR1-HA disk image and available disk space.') from ex
   except Exception as ex:raise ValueError('Failed to prepare or verify the disk. Check the original CBR1-HA image, drive space and CHD settings.') from ex
   dest=args.output
   shutil.copytree(root/'app',dest,dirs_exist_ok=True)

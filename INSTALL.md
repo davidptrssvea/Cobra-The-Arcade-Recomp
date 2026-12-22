@@ -1,6 +1,6 @@
 # Installing Cobra The Arcade RC7
 
-Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and current graphics drivers. Use a short local NTFS path with write access. Allow at least 1 GiB of temporary space on the Windows drive and 5 GiB free at the destination for a prepared CHD. For the raw disk route, allow 50 GiB at the destination for conversion.
+Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and current graphics drivers. Use a short local NTFS path with write access. Allow at least 1 GiB of temporary space on the Windows drive and 5 GiB free at the destination for a compatible CHD. For the raw disk route, allow 50 GiB at the destination for conversion.
 
 Both voice tracks are on the World disk. After installation, select **Settings > Voices (English subtitles) > Japanese** in the launcher and choose **Save settings**. English is the default.
 
@@ -31,13 +31,13 @@ Arcade files/
 
 Setup looks in that folder only. It recognizes the BIOS by its name and looks for one disk image. If both formats or multiple disk images are present, choose the correct image manually. Changing the card folder refreshes automatically detected paths and preserves manual selections. Setup verifies the file contents during installation.
 
-If you already have the matching `disk.chd`, use it in place of the `.img.gz` file. You need only one disk image. The BIOS and disk may also be in separate folders.
+If you already have a compatible `cbr1-ha.chd` or `disk.chd`, use it in place of the `.img.gz` file. You need only one disk image. The BIOS and disk may also be in separate folders.
 
 | Setup field | What to select |
 | --- | --- |
 | 1. Program card | Choose a `.ps2`, `.bin`, `.ps2.gz` or `.bin.gz` file, or the folder that contains it. You can also paste a path. |
 | 2. System 256 BIOS file | Select `r27v1602f.8g` (2 MiB, uncompressed). |
-| 3. Hard disk file | Select `NM00021 CBR1-HA (HDD).img.gz` or the matching `disk.chd`. Setup includes the converter. |
+| 3. Hard disk file | Select `NM00021 CBR1-HA (HDD).img.gz` or a compatible `cbr1-ha.chd` or `disk.chd`. Setup includes the converter. |
 | 4. New installation folder | Keep the default or choose an existing parent directory. Setup creates a new `CBR2-World` folder. Leave that final folder uncreated. |
 
 **CBR2 and CBR1-HA are the correct pairing.** The World Ver. B program card says **CBR2**. The compatible hard disk says **CBR1-HA**. A **CBR1** program card will not work. Renaming it or creating an empty folder cannot supply the missing program data.
@@ -53,7 +53,11 @@ If you already have the matching `disk.chd`, use it in place of the `.img.gz` fi
 
 The SHA-256 of `r27v1602f.8g` is `5ec8cacdc07583691e12d8260be8359c43980429edd455878508faa5d0644ed0`.
 
-The supported CHD v5 is 2,093,274,714 bytes with SHA-256 `4adb9af30fb9b39cb94c9784f1f01285fc93dcd51f37996e1494ea9b0dcd4a55`. A different compression layout may have a different hash. In that case use the raw route. The decompressed raw disk is 40,060,403,712 bytes with SHA-1 `4ed11baaef9ea51afba72390e363c19df21984d6`.
+### Can I use a MAME CHD?
+
+Select your standalone **CBR1-HA CHD v5** directly, for example `cbr1-ha.chd`. Setup recognizes the disk by its data, regardless of filename. It copies the reference build directly or uses the bundled chdman to recompress a private copy into 64 KiB zlib blocks. No raw export or manual conversion is needed. Leave Setup open while it converts and verifies the disk. Your original stays unchanged.
+
+Check **Data SHA1** in `chdman info -i cbr1-ha.chd`. It must be `4ed11baaef9ea51afba72390e363c19df21984d6` for the supported 40,060,403,712-byte image with 512-byte sectors. The overall CHD SHA1 and compressed file size can differ. The block size must divide 65,536 or be a multiple of it. Parent-dependent images, different disk contents and damaged files are unsupported. If conversion fails, check free space and run `chdman verify -i cbr1-ha.chd`. You can also use your matching original `.img.gz` instead.
 
 ## Run Setup
 
