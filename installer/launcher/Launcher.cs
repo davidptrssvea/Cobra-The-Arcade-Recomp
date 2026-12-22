@@ -1133,10 +1133,45 @@ namespace CbrLauncher
             UI.Label(this,"COBRA THE ARCADE     /     CBR2 VER. B",757,702,367,13,UI.Muted,UI.Bold)
                 .TextAlignment=TextAlignment.Right;
         }
+        static string UserPicture {
+            get {
+                var folder=Environment.GetEnvironmentVariable("SVEA_ARTWORK");
+                if(string.IsNullOrEmpty(folder)) folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Sveakungen Arcade","Artwork","cobra");
+                return Path.Combine(folder,"launcher.png");
+            }
+        }
+        static BitmapSource ReadPicture(string path){
+            using(var f=File.OpenRead(path)){
+                var image=BitmapFrame.Create(f,BitmapCreateOptions.IgnoreImageCache,BitmapCacheOption.OnLoad);
+                image.Freeze();
+                return image;
+            }
+        }
+        static BitmapSource CurrentPicture(){
+            try { if(File.Exists(UserPicture))return ReadPicture(UserPicture); }
+            catch(Exception){ }
+            return Environment.GetEnvironmentVariable("SVEA_HIDE_DEFAULTS")=="1"?null:Cover;
+        }
+        static void SetPicture(bool reset){
+            var dest=UserPicture;
+            if(reset){if(File.Exists(dest))File.Delete(dest);return;}
+            var pick=new Microsoft.Win32.OpenFileDialog{Title="Choose launcher artwork",Filter="Pictures|*.png;*.jpg;*.jpeg;*.bmp"};
+            if(pick.ShowDialog()!=true)return;
+            var encoder=new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(ReadPicture(pick.FileName)));
+            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+            var temp=dest+Guid.NewGuid().ToString("N");
+            try{
+                using(var fs=File.Create(temp))encoder.Save(fs);
+                if(File.Exists(dest))File.Replace(temp,dest,null);
+                else File.Move(temp,dest);
+            }finally{if(File.Exists(temp))File.Delete(temp);}
+        }
+
         void PlayPage()
         {
             var art=UI.Box(this,34,101,1092,415,"#060711",null,18);
-            art.Background=new ImageBrush(Cover){Stretch=Stretch.UniformToFill};
+            art.Background=new ImageBrush(CurrentPicture()){Stretch=Stretch.UniformToFill};
             var shade=UI.Box(this,34,101,580,415,UI.Ink,null,18);
             var fade=UI.Fade("#23213E","#00191637");
             fade.GradientStops.Add(new GradientStop(UI.Color("#F318172D").Color,.56));
@@ -1166,7 +1201,9 @@ namespace CbrLauncher
             play.IsEnabled=state!=Storage.CardState.Error;
             UI.Btn(this,"Two Players",PairInstructions,65,448,162,47,"#2C2847",UI.White,"#615887",16,"\uE716");
             UI.Btn(this,"Practice",Practice,237,448,152,47,"#24233C",UI.White,"#524D72",16,"\uE7C1");
-            UI.Label(this,"Quick Guide",35,540,500,21,UI.White,UI.Bold);
+            UI.Label(this,"Quick Guide",35,540,305,21,UI.White,UI.Bold);
+            UI.Btn(this,"Artwork",()=>Guard(()=>{SetPicture(false);art.Background=new ImageBrush(CurrentPicture()){Stretch=Stretch.UniformToFill};}),396,535,140,32,"#201F36","#DED5FA","#494463",14);
+            UI.Btn(this,"Reset art",()=>Guard(()=>{SetPicture(true);art.Background=new ImageBrush(CurrentPicture()){Stretch=Stretch.UniformToFill};}),548,535,144,32,"#201F36","#DED5FA","#494463",14);
             var coffee=UI.Btn(this,"\u2615  Buy me a coffee",()=>Guard(()=>{
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
                     "https://ko-fi.com/sveakungen"){UseShellExecute=true});
@@ -2446,7 +2483,7 @@ namespace CbrLauncher
                 {
                     var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
                     var files=new Storage(AppDomain.CurrentDomain.BaseDirectory);
-                    if(Arcade.AutoRun(files))return 0;
+                    if(Environment.GetEnvironmentVariable("SVEA_LAUNCH_MODE")!="menu" && Arcade.AutoRun(files))return 0;
                     var win=new Window{
                         Title="Cobra The Arcade  ·  CBR2 World",
                         WindowStyle=WindowStyle.None,WindowStartupLocation=WindowStartupLocation.CenterScreen,
@@ -2535,7 +2572,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC5 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC6 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{

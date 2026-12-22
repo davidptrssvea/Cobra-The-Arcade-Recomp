@@ -114,7 +114,7 @@ static class Arcade {
         v[4]="1";v[7]=n==1?"0":"1";v[10]="60";v[11]="1";
     }
     public static bool AutoRun(Storage store){
-        if(!store.Direct || (Keyboard.Modifiers&ModifierKeys.Shift)!=0)return false;
+        if((!store.Direct && Environment.GetEnvironmentVariable("SVEA_LAUNCH_MODE")!="direct") || (Keyboard.Modifiers&ModifierKeys.Shift)!=0)return false;
         var app=Application.Current;
         var old=app.ShutdownMode;
         app.ShutdownMode=ShutdownMode.OnExplicitShutdown;
