@@ -31,7 +31,7 @@ class Setup : Form {
     }
     static void AddShortcut(string folder,string destination){
         if(String.IsNullOrEmpty(destination)||!Directory.Exists(destination))throw new IOException("Shortcut folder unavailable.");
-        string path=Path.Combine(destination,"Cobra The Arcade RC6.lnk");
+        string path=Path.Combine(destination,"Cobra The Arcade RC7.lnk");
         if(File.Exists(path))throw new IOException("An existing shortcut was kept.");
         Type type=Type.GetTypeFromProgID("WScript.Shell",true);
         object shell=Activator.CreateInstance(type);
@@ -194,7 +194,7 @@ class Setup : Form {
         StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;
         BackColor=Color.FromArgb(10,18,33);ForeColor=Color.White;
         Color gold=Color.FromArgb(255,195,66);
-        Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC6");
+        Add(new Label{Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=gold},24,17,650,40,"COBRA THE ARCADE    /    RC7");
         Add(new Label(),26,62,650,26,"World Ver. B    •    Select a card file or folder to find the BIOS and disk nearby.");
         string[] labels={"1. Program card   •   CBR2 World Ver. B (.ps2, .bin, .ps2.gz or .bin.gz)","2. System 256 BIOS file   •   r27v1602f.8g (2 MiB, uncompressed)","3. Hard disk file   •   "+DiskExample+" or disk.chd","4. New installation folder   •   Setup creates this folder"};
         for(int i=0;i<4;i++){

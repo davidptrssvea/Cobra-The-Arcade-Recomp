@@ -1,6 +1,6 @@
 # Cobra The Arcade Recomp
 
-CBR2 World Ver. B · Windows x64 · Release Candidate 6 · Unofficial community project
+CBR2 World Ver. B · Windows x64 · Release Candidate 7 · Unofficial community project
 
 **Our most advanced and feature-complete arcade recomp yet.**
 
@@ -8,11 +8,13 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
-## v0.2.0-rc6 · Launcher artwork
+## v0.2.0-rc7 · Windowed launcher and settings artwork
 
-Choose **Artwork** on the launcher home screen to use your own background. You can restore the built-in image without changing your game settings.
+The launcher and settings now share a centered, regular window. You can bring other apps in front of it. Your in-game display mode stays independent.
 
-For an existing RC5 installation, close the game and launcher and extract **Cobra-RC5-to-RC6-Launcher.zip** beside CobraWorld.exe, replacing only CobraLauncher.exe. Use the full setup for a new folder.
+Use **Artwork** on the home screen to change the launcher background. You can also choose and reset a separate settings image. Restoring the default artwork keeps your gameplay settings.
+
+For an existing RC6 installation, close the game and launcher, then extract **Cobra-RC6-to-RC7-Launcher.zip** beside CobraWorld.exe and replace CobraLauncher.exe. Use the full setup for a new folder.
 
 Game files are not included.
 
@@ -20,7 +22,7 @@ Game files are not included.
 
 Setup remembers your Start menu and desktop shortcut choices while you switch between portable and standard installation. Portable mode leaves both shortcuts off. To move the game, close it and copy the entire installation folder to a writable location.
 
-![Cobra launcher background](https://raw.githubusercontent.com/davidptrssvea/Cobra-The-Arcade-Recomp/v0.2.0-rc6/installer/launcher/orbit.png)
+![Cobra launcher background](https://raw.githubusercontent.com/davidptrssvea/Cobra-The-Arcade-Recomp/v0.2.0-rc7/installer/launcher/orbit.png)
 
 ## Dual audio
 
@@ -40,7 +42,7 @@ Both tracks come from your own **CBR2 World Ver. B** disk. No separate Japanese 
 
 **Already using RC2?** This update changes both the launcher and the game runtime. Back up your cards and settings before installing into a new folder. Keep the old folder until you have checked your progress. Setup still detects the BIOS and disk image next to the program card when there is a single matching image.
 
-[Install RC6](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
+[Install RC7](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
 ## Give Player 2 a screen of their own
 
@@ -62,7 +64,7 @@ Japanese mode uses the voice bank and movie audio on your own CBR2 World Ver. B 
 
 ## From a 4:3 CRT to a 4K display
 
-Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC6 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC7 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
 
 In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
 
@@ -125,7 +127,7 @@ With HD HUD enabled, the renderer builds higher-resolution versions of supported
 
 ## Keep your progress
 
-Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC6 has no public update feed.
+Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC7 has no public update feed.
 
 Share only the original release package. Your installed directory contains private game data. For bug reports include the RC number, Windows version, GPU and driver, display mode, refresh rate, input device, stage and steps to reproduce. Remove personal paths and never attach game data or saves.
 

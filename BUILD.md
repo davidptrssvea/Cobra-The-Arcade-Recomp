@@ -1,4 +1,4 @@
-# Cobra The Arcade RC6 | Windows source
+# Cobra The Arcade RC7 | Windows source
 
 This archive builds the Windows host, input transport, local translator, launcher and offline installer. Read README.md and INSTALL.md for the player workflow. Building the tools needs no dump, disk, BIOS or previous game installation.
 

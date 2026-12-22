@@ -1070,11 +1070,7 @@ namespace CbrLauncher
         }
         void Header()
         {
-            var drag=UI.Box(this,1,1,Width-2,77,"#0E0F1D",null,0);
-            if (!preview) drag.MouseLeftButtonDown+=(s,e)=>{
-                if(e.ClickCount==2) Maximize();
-                else if (e.ButtonState==MouseButtonState.Pressed) host.DragMove();
-            };
+            UI.Box(this,1,1,Width-2,77,"#0E0F1D",null,0);
             UI.Box(this,1,77,Width-2,1,UI.Line,null,0);
             UI.Mark(this,32,22);
             UI.Label(this,"CBR2",94,12,136,23,UI.White,UI.Display).IsHitTestVisible=false;
@@ -1090,24 +1086,7 @@ namespace CbrLauncher
                 if(on) UI.Box(this,x+16,74,widths[i]-32,3,UI.Gold,null,1);
                 x+=widths[i]+5;
             }
-            var sys=new[]{"Minimize","Maximize or restore","Close"};
-            for(int i=0;i<3;i++)
-            {
-                int id=i;
-                var b=UI.Btn(this,"",()=>{
-                    if(preview) return;
-                    if(id==0)host.WindowState=WindowState.Minimized;
-                    else if(id==1)Maximize();
-                    else CloseRequest();
-                },1001+47*i,18,43,41,"Transparent",UI.Text,"Transparent",13,
-                      new[]{"\uE921","\uE922","\uE8BB"}[i]);
-                AutomationProperties.SetName(b,sys[i]);
-                b.ToolTip=sys[i];
-            }
-        }
-        void Maximize()
-        {
-            if(!preview)host.WindowState=host.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
+            UI.Btn(this,"Quit   ×",()=>{if(!preview)CloseRequest();},1012,15,114,46,"Transparent",UI.Text,"Transparent",16);
         }
 
         static string Res(string v)
@@ -1152,10 +1131,16 @@ namespace CbrLauncher
             catch(Exception){ }
             return Environment.GetEnvironmentVariable("SVEA_HIDE_DEFAULTS")=="1"?null:Cover;
         }
-        static void SetPicture(bool reset){
-            var dest=UserPicture;
+        static string SettingsPicture { get {return Path.Combine(Path.GetDirectoryName(UserPicture),"settings.png");} }
+        static BitmapSource OptionsPicture(){
+            try { if(File.Exists(SettingsPicture))return ReadPicture(SettingsPicture); }
+            catch(Exception){ }
+            return CurrentPicture();
+        }
+        static void SetPicture(bool reset,bool settings=false){
+            var dest=settings?SettingsPicture:UserPicture;
             if(reset){if(File.Exists(dest))File.Delete(dest);return;}
-            var pick=new Microsoft.Win32.OpenFileDialog{Title="Choose launcher artwork",Filter="Pictures|*.png;*.jpg;*.jpeg;*.bmp"};
+            var pick=new Microsoft.Win32.OpenFileDialog{Title=settings?"Choose settings artwork":"Choose launcher artwork",Filter="Pictures|*.png;*.jpg;*.jpeg;*.bmp"};
             if(pick.ShowDialog()!=true)return;
             var encoder=new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(ReadPicture(pick.FileName)));
@@ -1483,7 +1468,13 @@ namespace CbrLauncher
         }
         void Options()
         {
-            Title("Settings","Solo play uses generated frames above 60 FPS. Unlimited is experimental. VSync may cap output.");
+            var banner=UI.Box(this,34,91,1092,88,UI.Ink,UI.Line,12);
+            banner.Background=new ImageBrush(OptionsPicture()){Stretch=Stretch.UniformToFill};
+            UI.Box(this,34,91,1092,88,UI.Ink,UI.Line,12).Background=UI.Fade("#EB161529","#60161529",0);
+            UI.Label(this,"Settings",51,99,192,28,UI.White,UI.Display);
+            UI.Label(this,"Solo play uses generated frames above 60 FPS. Unlimited is experimental. VSync may cap output.",52,145,1050,15,UI.White,UI.Font);
+            UI.Btn(this,"Settings art",()=>Guard(()=>{SetPicture(false,true);banner.Background=new ImageBrush(OptionsPicture()){Stretch=Stretch.UniformToFill};}),308,603,110,52,UI.Panel2,UI.White,UI.Line,14);
+            UI.Btn(this,"Reset art",()=>Guard(()=>{SetPicture(true,true);banner.Background=new ImageBrush(OptionsPicture()){Stretch=Stretch.UniformToFill};}),426,603,110,52,UI.Panel2,UI.White,UI.Line,14);
             UI.Btn(this,"Player options",PlayerOptions,246,106,239,46,UI.Panel2,UI.White,UI.Line,15,"\uE77B");
             UI.Btn(this,"Service keys",Cabinet,497,106,200,46,
                 UI.Panel2,UI.White,UI.Line,15,"\uE765").ToolTip="Test, Service and Enter for solo play.";
@@ -1539,7 +1530,7 @@ namespace CbrLauncher
                 if(PairOpen)throw new IOException("Close the two-player session first.");
                 Arcade.Open(host,store,draft);store.Reload();initial=store.Values(0);Redraw();
             }),544,603,175,52,UI.Panel2,UI.Gold,UI.Line,16).ToolTip="Graphics presets, light guns, recoil tests, cabinet mode and card history";
-            var message=UI.Label(this,Edited?"Unsaved changes":"Your settings are saved in cobra.ini.",36,617,493,16,
+            var message=UI.Label(this,Edited?"Unsaved changes":"Your settings are saved in cobra.ini.",36,619,268,13,
                                 Edited?UI.Gold:UI.Muted,UI.Bold);
             var reset=UI.Btn(this,"Undo",()=>ShowPage(2),731,603,139,52);
             var save=UI.ActionButton(this,"Save settings",()=>Guard(()=>{
@@ -2024,6 +2015,26 @@ namespace CbrLauncher
 
     static class Program
     {
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int bytes);
+
+        static Window LauncherWindow(){
+            var area=SystemParameters.WorkArea;
+            double fit=Math.Min(1,Math.Min((area.Width-48)/1080,(area.Height-84)/694));
+            var win=new Window{
+                Title="Cobra The Arcade  ·  CBR2 World",
+                WindowStyle=WindowStyle.SingleBorderWindow,WindowStartupLocation=WindowStartupLocation.CenterScreen,
+                ResizeMode=ResizeMode.CanMinimize,Background=UI.Color(UI.Ink),
+                SizeToContent=SizeToContent.WidthAndHeight,
+                Content=new Viewbox{Stretch=Stretch.Uniform,Width=Math.Floor(1080*fit),Height=Math.Floor(694*fit)}
+            };
+            win.SourceInitialized+=(s,e)=>{
+                int dark=1;
+                DwmSetWindowAttribute(new WindowInteropHelper(win).Handle,20,ref dark,4);
+            };
+            return win;
+        }
+
 #if RENDER_ONLY
         static void Render(Menu menu,string folder,string name)
         {
@@ -2484,21 +2495,9 @@ namespace CbrLauncher
                     var app=new Application{ShutdownMode=ShutdownMode.OnMainWindowClose};
                     var files=new Storage(AppDomain.CurrentDomain.BaseDirectory);
                     if(Environment.GetEnvironmentVariable("SVEA_LAUNCH_MODE")!="menu" && Arcade.AutoRun(files))return 0;
-                    var win=new Window{
-                        Title="Cobra The Arcade  ·  CBR2 World",
-                        WindowStyle=WindowStyle.None,WindowStartupLocation=WindowStartupLocation.CenterScreen,
-                        ResizeMode=ResizeMode.CanResize,Background=UI.Color(UI.Ink),
-                        Width=Math.Min(UI.Width,SystemParameters.WorkArea.Width-24),
-                        Height=Math.Min(UI.Height,SystemParameters.WorkArea.Height-24),
-                        MinWidth=Math.Min(870,SystemParameters.WorkArea.Width-24),
-                        MinHeight=Math.Min(556,SystemParameters.WorkArea.Height-24),
-                        MaxHeight=SystemParameters.WorkArea.Height
-                    };
-                    WindowChrome.SetWindowChrome(win,new WindowChrome{CaptionHeight=0,CornerRadius=new CornerRadius(0),
-                        GlassFrameThickness=new Thickness(0),ResizeBorderThickness=new Thickness(6),
-                        UseAeroCaptionButtons=false});
+                    var win=LauncherWindow();
                     var view=new Menu(win,files,false);
-                    win.Content=new Viewbox{Stretch=Stretch.Uniform,Child=view};
+                    ((Viewbox)win.Content).Child=view;
                     win.Closing+=(s,e)=>{if(view.Edited || view.PairOpen){e.Cancel=true;view.CloseRequest();}};
                     win.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape){e.Handled=true;view.Escape();}};
                     return app.Run(win);
@@ -2572,7 +2571,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC6 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC7 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{
