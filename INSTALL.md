@@ -1,4 +1,4 @@
-# Installing Cobra The Arcade RC7
+# Installing Cobra The Arcade RC8
 
 Use Windows 10 or 11 x64, .NET Framework 4.8, a Direct3D 11 capable GPU and current graphics drivers. Use a short local NTFS path with write access. Allow at least 1 GiB of temporary space on the Windows drive and 5 GiB free at the destination for a compatible CHD. For the raw disk route, allow 50 GiB at the destination for conversion.
 
@@ -57,7 +57,12 @@ The SHA-256 of `r27v1602f.8g` is `5ec8cacdc07583691e12d8260be8359c43980429edd455
 
 Select your standalone **CBR1-HA CHD v5** directly, for example `cbr1-ha.chd`. Setup recognizes the disk by its data, regardless of filename. It copies the reference build directly or uses the bundled chdman to recompress a private copy into 64 KiB zlib blocks. No raw export or manual conversion is needed. Leave Setup open while it converts and verifies the disk. Your original stays unchanged.
 
-Check **Data SHA1** in `chdman info -i cbr1-ha.chd`. It must be `4ed11baaef9ea51afba72390e363c19df21984d6` for the supported 40,060,403,712-byte image with 512-byte sectors. The overall CHD SHA1 and compressed file size can differ. The block size must divide 65,536 or be a multiple of it. Parent-dependent images, different disk contents and damaged files are unsupported. If conversion fails, check free space and run `chdman verify -i cbr1-ha.chd`. You can also use your matching original `.img.gz` instead.
+Both layouts require 512-byte sectors. Setup preserves the full logical disk and checks the decoded contents.
+
+- **40,060,403,712 bytes** — CBR1-HA Data SHA1 must be 4ed11baaef9ea51afba72390e363c19df21984d6.
+- **41,110,142,976 bytes** — Setup checks the [MAME CBR1-HA identity](https://github.com/mamedev/mame/blob/master/src/mame/namco/namcops2.cpp) (overall SHA1 aaaa389c6c0779c2177d2742b00f24ebe7039937) with chdman. The expected Data SHA1 is d33b40c44c3f47df602eae14d799024ec7a7947a. Leave Setup running during verification, which can take several minutes. An exact copy of the smaller reference disk followed only by zero sectors is also accepted.
+
+The block size must divide 65,536 or be a multiple of it. If Setup rejects a disk, share the output of chdman info -i cbr1-ha.chd. Do not resize or overwrite the original.
 
 ## Run Setup
 

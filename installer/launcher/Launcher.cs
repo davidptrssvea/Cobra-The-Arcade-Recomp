@@ -2571,7 +2571,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC7 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC8 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{

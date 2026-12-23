@@ -1,6 +1,6 @@
 # Cobra The Arcade Recomp
 
-CBR2 World Ver. B · Windows x64 · Release Candidate 7 · Unofficial community project
+CBR2 World Ver. B · Windows x64 · Release Candidate 8 · Unofficial community project
 
 **Our most advanced and feature-complete arcade recomp yet.**
 
@@ -8,9 +8,9 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
-## RC7 installer update · MAME CHD support
+## RC8 installer and game update · MAME CHD support
 
-Select your compatible standalone `cbr1-ha.chd` directly. Setup checks the disk data and automatically recompresses a private copy if needed. The original stays untouched. See [CHD requirements](INSTALL.md#can-i-use-a-mame-chd). Existing RC7 installations need no update.
+Setup supports the original 40,060,403,712-byte layout and checks the 41,110,142,976-byte layout automatically. Select your compatible standalone `cbr1-ha.chd` directly. Setup checks the disk data and automatically recompresses a private copy if needed. The original stays untouched. See [CHD requirements](INSTALL.md#can-i-use-a-mame-chd). The RC8 game executable also recognizes both disk layouts. If your RC7 installation already plays correctly, you can keep using it.
 
 ## v0.2.0-rc7 · Windowed launcher and settings artwork
 
@@ -46,7 +46,7 @@ Both tracks come from your own **CBR2 World Ver. B** disk. No separate Japanese 
 
 **Already using RC2?** This update changes both the launcher and the game runtime. Back up your cards and settings before installing into a new folder. Keep the old folder until you have checked your progress. Setup still detects the BIOS and disk image next to the program card when there is a single matching image.
 
-[Install RC7](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
+[Install RC8](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
 ## Give Player 2 a screen of their own
 
@@ -68,7 +68,7 @@ Japanese mode uses the voice bank and movie audio on your own CBR2 World Ver. B 
 
 ## From a 4:3 CRT to a 4K display
 
-Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC7 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC8 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
 
 In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
 
@@ -131,7 +131,7 @@ With HD HUD enabled, the renderer builds higher-resolution versions of supported
 
 ## Keep your progress
 
-Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC7 has no public update feed.
+Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC8 has no public update feed.
 
 Share only the original release package. Your installed directory contains private game data. For bug reports include the RC number, Windows version, GPU and driver, display mode, refresh rate, input device, stage and steps to reproduce. Remove personal paths and never attach game data or saves.
 

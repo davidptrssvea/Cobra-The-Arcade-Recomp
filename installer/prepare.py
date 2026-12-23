@@ -4,6 +4,11 @@ import argparse, gzip, hashlib, json, os, re, shutil, struct, subprocess, sys, t
 
 CARD_SIZE = 8_650_752
 DISK_SIZE = 40_060_403_712
+LARGE_SIZE = 41_110_142_976
+# mamedev/mame, src/mame/namco/namcops2.cpp, DISK_IMAGE_READONLY("cbr1-ha").
+# This is the combined CHD identity, NOT the raw Data SHA1.
+MAME_SHA1 = 'aaaa389c6c0779c2177d2742b00f24ebe7039937'
+SIDECAR_SHA256 = 'd9e6bcdf1769565ffdc98f17a5f7271a645e2f6d18c4778637718957e527fad7'
 RAW_SHA1 = '4ed11baaef9ea51afba72390e363c19df21984d6'
 CHD_BYTES = 2_093_274_714
 CHD_SHA = '4adb9af30fb9b39cb94c9784f1f01285fc93dcd51f37996e1494ea9b0dcd4a55'
@@ -124,7 +129,7 @@ def reserve(path,minimum):
 LOGICAL_EXPECTED = 'fd305a05da8712e13694f2cfc1503c2f52ab4b36e53c8d0a9748a1098989bafd'
 DISK_SHA256 = '6677ee680340fb628b75e41e05474715bc236dcca33010d8bf522371ad01879a'
 
-def header(chd):
+def identity(chd):
     require(chd.is_file(),'The selected CHD file is missing.')
     with chd.open('rb') as f:
         data=f.read(124)
@@ -133,15 +138,24 @@ def header(chd):
     require(not any(data[104:124]),'Select a standalone CHD. This file needs a parent disk.')
     logical=struct.unpack_from('>Q',data,32)[0]
     hunk,unit=struct.unpack_from('>II',data,56)
-    require(logical==DISK_SIZE and unit==512,
-            f'CBR1-HA requires {DISK_SIZE:,} bytes and 512-byte sectors. Found {logical:,} bytes and {unit}-byte sectors.')
+    require(logical in (DISK_SIZE,LARGE_SIZE) and unit==512,
+            f'CBR1-HA requires {DISK_SIZE:,} or {LARGE_SIZE:,} bytes and 512-byte sectors. Found {logical:,} bytes and {unit}-byte sectors.')
     require(hunk and hunk%512==0 and (65536%hunk==0 or hunk%65536==0),
             f'Unsupported CHD block size ({hunk} bytes). Select a compatible CHD or the original .img.gz.')
-    require(data[64:84].hex()==RAW_SHA1,
+    require(logical==LARGE_SIZE or data[64:84].hex()==RAW_SHA1,
             f'Wrong disk contents. Expected CBR1-HA Data SHA1 {RAW_SHA1}, found {data[64:84].hex()}. Recompression cannot change disk contents.')
-    return hunk
+    return logical,hunk,data[64:84].hex(),data[84:104].hex(),data[16:32]
 
-def disk_digest(path, library):
+def header(chd):
+    return identity(chd)[1]
+
+def padded_reference(digest, logical, tail_empty):
+    return logical==LARGE_SIZE and digest==DISK_SHA256 and tail_empty
+
+def disk_digest(path, library, source_id, verified_mame):
+    logical,hunk,data_sha1,_,_=identity(path)
+    require(hunk==65536 and logical==source_id[0] and data_sha1==source_id[2],
+            'Converted CHD size or Data SHA1 does not match the selected image.')
     # Read the converted file through the same CHD decoder used by the game.
     import ctypes as c
     lib=c.CDLL(str(library.resolve(strict=True)))
@@ -152,6 +166,8 @@ def disk_digest(path, library):
     handle=c.c_void_p()
     buf=c.create_string_buffer(65536)
     digest=hashlib.sha256()
+    raw=hashlib.sha1()
+    tail_empty=True
     # Use a relative filename for chdr.dll even for Unicode setup paths.
     previous=Path.cwd()
     try:
@@ -159,24 +175,55 @@ def disk_digest(path, library):
         require(lib.chd_open(path.name.encode('ascii'),1,None,c.byref(handle))==0,
                 'Cannot open the converted CHD with the game decoder.')
         try:
-            for i in range((DISK_SIZE+65535)//65536):
+            for i in range((logical+65535)//65536):
                 require(lib.chd_read(handle,i,buf)==0,'Unreadable data in the converted CHD.')
-                digest.update(buf if (i+1)*65536<=DISK_SIZE else buf[:DISK_SIZE-i*65536])
+                offset=i*65536
+                chunk=buf[:min(65536,logical-offset)]
+                raw.update(chunk)
+                if offset<DISK_SIZE:
+                    digest.update(chunk[:DISK_SIZE-offset])
+                if tail_empty and offset+len(chunk)>DISK_SIZE:
+                    tail_empty=not chunk[max(0,DISK_SIZE-offset):].strip(b'\0')
         finally:
             lib.chd_close(handle)
     finally:
         os.chdir(previous)
-    return digest.hexdigest()
+    require(raw.hexdigest()==data_sha1,'Disk data failed SHA1 verification. Check your original CHD.')
+    if logical==LARGE_SIZE:
+        require((verified_mame and source_id[3]==MAME_SHA1) or
+                padded_reference(digest.hexdigest(),logical,tail_empty),
+                f'Unrecognized extended CBR1-HA. SHA1 {source_id[3]}, Data SHA1 {data_sha1}. '
+                'Please share chdman info output. Do not truncate your disk.')
+    else:
+        require(digest.hexdigest()==DISK_SHA256,'The converted disk failed the CBR1-HA data check.')
 
 def import_chd(source,tool,tmp,target):
-    hunk=header(source)
+    ident=identity(source)
+    logical,hunk,_,combined,codecs=ident
+    verified_mame=False
+    if logical==LARGE_SIZE and combined==MAME_SHA1:
+        print('Checking MAME CBR1-HA data and metadata with chdman...',flush=True)
+        result=subprocess.run([tool,'verify','-i',source.resolve(strict=True)],cwd=tmp,
+            stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+            creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+        # chdman 0.272 can exit successfully after reporting a checksum error.
+        require(result.returncode==0 and b'Raw SHA1 verification successful!' in result.stdout
+                and b'Overall SHA1 verification successful!' in result.stdout
+                and b'Error:' not in result.stdout and identity(source)==ident,
+                'MAME CBR1-HA verification failed.')
+        verified_mame=True
+    if logical==LARGE_SIZE:
+        print('Detected 41,110,142,976-byte CHD. Keeping all sectors.',flush=True)
+        if hunk==65536 and codecs==b'zlib'+bytes(12):
+            shutil.copyfile(source,target)
+            return ident,verified_mame
     if hunk==65536 and source.stat().st_size==CHD_BYTES:
         with source.open('rb') as f:
             if hashlib.file_digest(f,'sha256').hexdigest()==CHD_SHA:
                 print('Copying verified CBR1-HA CHD without conversion.',flush=True)
                 shutil.copyfile(source,target)
-                return
-    print(f'Compatible CHD detected ({hunk:,}-byte blocks). Recompressing a private copy. This can take several minutes.',flush=True)
+                return ident,verified_mame
+    print(f'Candidate CHD detected ({hunk:,}-byte blocks). Recompressing a private copy. This can take several minutes.',flush=True)
     reserve(tmp,CHD_BYTES+(1<<30))
     args=[tool,'copy','-i',source.resolve(strict=True),'-o',target,'-hs','65536','-c','zlib','-np','3']
     with subprocess.Popen(args,cwd=tmp,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
@@ -190,6 +237,7 @@ def import_chd(source,tool,tmp,target):
                 threshold=int(progress[1])+10
         require(proc.wait()==0,'CHD conversion failed. Check free space and verify your original disk with chdman verify.')
     require(header(target)==65536,'CHD conversion did not produce the required 64 KiB blocks.')
+    return ident,verified_mame
 
 def make_chd(image,tool,tmp,target):
     # Sparse .raw is temporary. Keep the original .img.gz and source card read-only.
@@ -258,7 +306,7 @@ def prepare(a):
             shutil.copyfile(modules/key,stage/key)
         target=stage/'disk.chd'
         if a.chd:
-            import_chd(a.chd,a.chdman,temp,target)
+            source_id,verified_mame=import_chd(a.chd,a.chdman,temp,target)
         else:
             make_chd(a.raw,a.chdman.resolve(strict=True),temp,target)
         header(target)
@@ -273,12 +321,16 @@ def prepare(a):
         if records['disk.chd']!=[CHD_BYTES,CHD_SHA]:
             require(a.chd and header(target)==65536,'Unexpected output disk format.')
             print('Verifying all logical disk data with the game decoder.',flush=True)
-            actual=disk_digest(target,a.decoder)
-            require(actual==DISK_SHA256,'The converted disk failed the CBR1-HA data check. Verify the source CHD.')
-            records['disk.chd']=[DISK_SIZE,actual]
-            expected=LOGICAL_EXPECTED
+            disk_digest(target,a.decoder,source_id,verified_mame)
+            if source_id[0]==LARGE_SIZE:
+                # The disk was independently checked above. Bind all remaining files.
+                del records['disk.chd']
+                expected=SIDECAR_SHA256
+            else:
+                records['disk.chd']=[DISK_SIZE,DISK_SHA256]
+                expected=LOGICAL_EXPECTED
         fingerprint=sha(json.dumps(records,sort_keys=True,separators=(',',':')).encode('ascii'))
-        require(len(records)==62 and fingerprint==expected,'Fel innehåll i underlaget. Avbryter.')
+        require(len(records)==(61 if expected==SIDECAR_SHA256 else 62) and fingerprint==expected,'Fel innehåll i underlaget. Avbryter.')
         require(not dest.exists(),'Målet skapades under importen.')
         stage.rename(dest)
     print('Verified 62 files.',flush=True)

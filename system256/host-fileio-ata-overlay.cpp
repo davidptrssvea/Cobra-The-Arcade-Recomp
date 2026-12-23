@@ -701,8 +701,12 @@ static void setupCobra(bool test) {
     std::ifstream disk("disk.chd",std::ios::binary);
     unsigned char sha[20]{};
     const unsigned char expected[]={0x4e,0xd1,0x1b,0xaa,0xef,0x9e,0xa5,0x1a,0xfb,0xa7,0x23,0x90,0xe3,0x63,0xc1,0x9d,0xf2,0x19,0x84,0xd6};
+    // CHD v5 raw Data SHA1, independent of compression and metadata.
+    const unsigned char extended[]={0xd3,0x3b,0x40,0xc4,0x4c,0x3f,0x47,0xdf,0x60,0x2e,0xae,0x14,0xd7,0x99,0x02,0x4e,0xc7,0xa7,0x94,0x7a};
     disk.seekg(64);
-    if(!disk.read(reinterpret_cast<char*>(sha),20) || std::memcmp(sha,expected,20))throw std::runtime_error("Fel CHD-fil.");
+    if(!disk.read(reinterpret_cast<char*>(sha),20) ||
+       (std::memcmp(sha,expected,20) && std::memcmp(sha,extended,20)))
+        throw std::runtime_error("Fel CHD-fil.");
     auto set=[](const std::string& k,const std::string& v){_putenv_s(k.c_str(),v.c_str());};
     auto local=[&](const std::string& k,const std::string& v){set(k,fs::absolute(v).string());};
     // Environment shared by the interactive launch and automated controller tests.
