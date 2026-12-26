@@ -18,6 +18,19 @@ sealed partial class Storage {
         string v;return Read(ArcadeFile).TryGetValue(k,out v)?v:fallback;
     }
     public void ArcadeSave(Dictionary<string,string> values){Change(ArcadeFile,values);}
+    // Store WPF names in cabinet.ini and pass only validated Windows virtual keys.
+    public static readonly string[] PedalKeys=new[]{"Default","Space","LeftShift","RightShift","LeftCtrl"}
+        .Concat(Enumerable.Range('A',26).Select(n=>((char)n).ToString()))
+        .Concat(new[]{"D0","D1","D2","D3","D4","D7","D9"})
+        .Concat(Enumerable.Range(0,10).Select(n=>"NumPad"+n)).ToArray();
+    public string PairPedal(int seat){
+        string key=Option("pedal"+seat,"Default");
+        return PedalKeys.Contains(key)?key:"Default";
+    }
+    public static void CheckPedals(string first,string second){
+        if(first!="Default" && (first==second || (second=="Default" && (first=="Space" || first=="RightShift"))))
+            throw new IOException("Choose different pedal keys. P2 Default uses Space and Right Shift with mouse and keyboard.");
+    }
     public bool Direct {get{return Option("direct","0")=="1";}}
     public void Configure(ProcessStartInfo start){
         var e=start.EnvironmentVariables;
@@ -184,6 +197,19 @@ static class Arcade {
             });
         }
         label("Default uses your existing controls. A bound gun reconnects on the same USB path. Positive offsets move right or down.",false);
+        label("Local co-op pedals",true);
+        label("Choose a keyboard pedal for each player. Mouse and controller pedals still work. With mouse and keyboard, a P2 key replaces Right Shift and Space. Esc pauses both players.",false);
+        var pedals=row();
+        var choices=new List<ComboBox>();
+        for(int i=1;i<=2;i++){
+            pedals.Children.Add(new TextBlock{Text="P"+i,Foreground=UI.Color("#DCE7FA"),Margin=new Thickness(0,10,10,0)});
+            choices.Add(combo(pedals,Storage.PedalKeys,store.PairPedal(i),180));
+        }
+        readers.Add(()=>{
+            string first=(string)choices[0].SelectedItem,second=(string)choices[1].SelectedItem;
+            Storage.CheckPedals(first,second);
+            changes["pedal1"]=first;changes["pedal2"]=second;
+        });
         var tests=row();
         for(int i=1;i<=2;i++){
             int player=i;

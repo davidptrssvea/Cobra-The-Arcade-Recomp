@@ -3900,6 +3900,7 @@ void PS2Runtime::run()
     const int cbrSeat=cobraPairSide();
     const bool cbrLan=cbrSeat && std::getenv("CBR_PAIR_LAN") &&
         !std::strcmp(std::getenv("CBR_PAIR_LAN"),"1");
+    const int pairPedal=cbrSeat && !cbrLan ? vpn3::setting("CBR_PAIR_PEDAL",0,0,254) : 0;
     const bool cbrProbe=cbrSeat && std::getenv("TC4_LINK_WINDOW_TEST");
     bool cbrPaused=false;
     bool pauseMenu = false;
@@ -4196,6 +4197,8 @@ void PS2Runtime::run()
             if(autoPad)vpn3::refreshCabinetPads(pads);
             else pads={};
             auto seatBindings=pauseSettings.bindings;
+            // Keep each physical pedal independent of any shared solo keyboard binding.
+            if(pairPedal && rawMode)seatBindings[1]=-2;
             if(cbrSeat==2 && !cbrLan && rawMode){seatBindings[2]=KEY_SIX;seatBindings[3]=KEY_EIGHT;}
 
             if(!testing && !pauseMenu && IsWindowFocused()) {
@@ -4804,7 +4807,8 @@ void PS2Runtime::run()
                 return focused && (binding<0?IsMouseButtonDown(-1-binding):IsKeyDown(binding));
             };
             bool tc4Down=held(shootBinding);
-            bool pedal=held(reloadBinding) || (focused && bindingPressed(reloadBinding));
+            const int pedalBinding=pairPedal ? -2 : reloadBinding;
+            bool pedal=held(pedalBinding) || (focused && bindingPressed(pedalBinding));
             std::array<bool,2> reload{pedal,false};
             std::array<bool,2> start{focused && bindingPressed(startBinding),false};
             uint32_t coins=focused && !freePlay && bindingPressed(coinBinding)?1u:0u;
@@ -4863,11 +4867,13 @@ void PS2Runtime::run()
                 static bool wasDown=false,wasCoin=false,wasStart=false;
                 tc4Down=key(KEY_RIGHT_CONTROL,0xA3);
                 shoot[0]=tc4Down && !wasDown;wasDown=tc4Down;
-                pedal=key(KEY_RIGHT_SHIFT,0xA1)||key(KEY_SPACE,0x20);
+                pedal=!pairPedal && (key(KEY_RIGHT_SHIFT,0xA1)||key(KEY_SPACE,0x20));
                 const bool coin=key(KEY_SIX,0x36),startKey=key(KEY_EIGHT,0x38);
                 coins=unsigned(coin&&!wasCoin);wasCoin=coin;
                 start[0]=startKey&&!wasStart;wasStart=startKey;
             }
+            // Poll after device-specific assignments. Either local window may have focus.
+            if(pairPedal && !cbrPaused && cobraPairKey(pairPedal))pedal=true;
             if(cbrSeat && !cbrLan && dedicatedPad){
                 // Keep the cabinet coin and Start keys available with a pad attached.
                 static bool wasCoin=false,wasStart=false;

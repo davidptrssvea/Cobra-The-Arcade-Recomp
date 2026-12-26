@@ -423,12 +423,16 @@ namespace CbrLauncher
             if(!PairInputs.Contains(input))throw new ArgumentException("Unknown control scheme.");
             if(cards!=null)CheckSeats(cards);
             string token=Guid.NewGuid().ToString("N");
+            var pedals=new[]{PairPedal(1),PairPedal(2)};
+            CheckPedals(pedals[0],pedals[1]);
             var pair=new[]{CleanCommand(),CleanCommand()};
             for(int i=0;i<2;i++)
             {
                 var env=pair[i].EnvironmentVariables;
                 env["CBR_PAIR_TOKEN"]=token;
                 env["CBR_PAIR_SIDE"]=(i+1).ToString(CultureInfo.InvariantCulture);
+                if(pedals[i]!="Default")
+                    env["CBR_PAIR_PEDAL"]=KeyInterop.VirtualKeyFromKey((Key)Enum.Parse(typeof(Key),pedals[i])).ToString(CultureInfo.InvariantCulture);
                 if(input.Length>0)env["CBR_PAIR_INPUT"]=input;
                 if(hd)env["CBR_PAIR_HD"]="1";
                 if(split=="fit" || split=="fill")env["CBR_PAIR_SPLIT"]=split;
@@ -1891,7 +1895,7 @@ namespace CbrLauncher
             var first=new[]{"Mouse","Left mouse button","Right mouse button","5","Enter"};
             var other=new[]{"Arrow keys","Right Ctrl","Right Shift / Space","6","8"};
             var pad=new[]{"Stick / D-pad","RT / A","LT / B","View","Start"};
-            if(input=="m1" || input=="12")other=pad;
+            if(input=="m1" || input=="12")other=pad.ToArray();
             if(input=="12")first=pad;
             if(input=="dd"||input=="rr"||input=="ss")
             {
@@ -1899,6 +1903,9 @@ namespace CbrLauncher
                 first=new[]{kind+" 1","Button 1","Button 2","5","Enter"};
                 other=new[]{kind+" 2","Button 1","Button 2","6","8"};
             }
+            string pedal1=store.PairPedal(1),pedal2=store.PairPedal(2);
+            if(pedal1!="Default")first[2]=pedal1+" / "+(input=="12"?"LT / B":"Button 2");
+            if(pedal2!="Default")other[2]=pedal2+(input==""?"":input=="12" || input=="m1"?" / LT / B":" / Button 2");
             UI.Label(right,"Player 1",114,127,158,17,UI.Gold,UI.Bold);
             UI.Label(right,"Player 2",299,127,211,17,UI.Violet,UI.Bold);
             UI.Box(right,30,159,480,1,"#444960",null,0);
@@ -2187,6 +2194,21 @@ namespace CbrLauncher
             try
             {
                 var files=new Storage(temp);
+                Test(files.PairCommands().All(cmd=>!cmd.EnvironmentVariables.ContainsKey("CBR_PAIR_PEDAL")));
+                files.ArcadeSave(new Dictionary<string,string>{{"pedal1","A"},{"pedal2","RightShift"}});
+                var savedPedals=new Storage(temp);
+                foreach(string mode in Storage.PairInputs){
+                    var pair=savedPedals.PairCommands(mode);
+                    Test(pair[0].EnvironmentVariables["CBR_PAIR_PEDAL"]=="65" &&
+                         pair[1].EnvironmentVariables["CBR_PAIR_PEDAL"]=="161");
+                }
+                Test(!files.Command().EnvironmentVariables.ContainsKey("CBR_PAIR_PEDAL") &&
+                     !files.LanCommand(true,new string('a',32),null).EnvironmentVariables.ContainsKey("CBR_PAIR_PEDAL"));
+                files.ArcadeSave(new Dictionary<string,string>{{"pedal1","Space"},{"pedal2","Default"}});
+                bool conflict=false;
+                try{files.PairCommands();}catch(IOException){conflict=true;}
+                Test(conflict);
+                files.ArcadeSave(new Dictionary<string,string>{{"pedal1","Default"},{"pedal2","Default"}});
                 File.WriteAllText(files.Settings,"resolution=720p\r\n; unrecognized\r\nother=keep\r\n");
                 var v=files.Values(0);Test(v.Length==21 && v[20]=="0" && v[10]=="60" && v[11]=="0" && v[8]=="0" && v[9]=="0");v[5]="75";files.Save(1,v);files.Save(0,files.Values(1));
                 Test(File.ReadAllText(files.Settings).Contains("other=keep")&&files.Values(0)[5]=="75");
@@ -2571,7 +2593,7 @@ namespace CbrLauncher
             bool available=LocalUpdates.Available(root),on=LocalUpdates.Enabled(root);
             var c=Popup("Local updates",available?
                 "At startup, check Test-4K for a newer local release. Verify the program files against the release manifest before installing them.":
-                "RC8 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
+                "RC9 is a standalone installation. Install future versions in a new folder. Back up your cards and settings before moving them.",338,665);
             UI.Label(c,"Cards, saves, controls and settings stay in this installation.",30,137,603,16,UI.Mint);
             UI.Label(c,LocalUpdates.Status(root),30,176,604,15,UI.Text,UI.Font,21);
             if(available)UI.Btn(c,"Automatic updates    "+(on?"On":"Off"),()=>Guard(()=>{

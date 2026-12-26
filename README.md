@@ -1,6 +1,6 @@
 # Cobra The Arcade Recomp
 
-CBR2 World Ver. B · Windows x64 · Release Candidate 8 · Unofficial community project
+CBR2 World Ver. B · Windows x64 · Release Candidate 9 · Unofficial community project
 
 **Our most advanced and feature-complete arcade recomp yet.**
 
@@ -8,9 +8,13 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
-## RC8 installer and game update · MAME CHD support
+## v0.2.0-rc9 | Local co-op keyboard pedals
 
-Setup supports the original 40,060,403,712-byte layout and checks the 41,110,142,976-byte layout automatically. Select your compatible standalone `cbr1-ha.chd` directly. Setup checks the disk data and automatically recompresses a private copy if needed. The original stays untouched. See [CHD requirements](INSTALL.md#can-i-use-a-mame-chd). The RC8 game executable also recognizes both disk layouts. If your RC7 installation already plays correctly, you can keep using it.
+Open **Settings > Arcade setup > Local co-op pedals** to assign a keyboard key to each player. Save the settings before starting Two Players. This update requires both the RC9 launcher and the RC9 game executable. Install into a new folder and back up your cards and settings before upgrading.
+
+## Disk compatibility · MAME CHD support
+
+Setup supports the original 40,060,403,712-byte layout and checks the 41,110,142,976-byte layout automatically. Select your compatible standalone `cbr1-ha.chd` directly. Setup checks the disk data and automatically recompresses a private copy if needed. The original stays untouched. See [CHD requirements](INSTALL.md#can-i-use-a-mame-chd). The RC9 game executable recognizes both disk layouts.
 
 ## v0.2.0-rc7 · Windowed launcher and settings artwork
 
@@ -46,11 +50,13 @@ Both tracks come from your own **CBR2 World Ver. B** disk. No separate Japanese 
 
 **Already using RC2?** This update changes both the launcher and the game runtime. Back up your cards and settings before installing into a new folder. Keep the old folder until you have checked your progress. Setup still detects the BIOS and disk image next to the program card when there is a single matching image.
 
-[Install RC8](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
+[Install RC9](INSTALL.md) · [First game](#first-game) · [Set up a cabinet](#arcade-setup) · [Build from source](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/blob/main/BUILD.md)
 
 ## Give Player 2 a screen of their own
 
 Put both views side by side on one monitor, give each player a display, or link two PCs over **LAN**. Pair two light guns, two mice or two XInput controllers. Playing with one mouse and one gamepad? There's a preset for that too. Local two-player and LAN play are in **beta**.
+
+For keyboard pedals, open **Arcade setup → Local co-op pedals**, select a different key for each player and click **Save arcade settings** before starting Two Players. D0–D9 refer to the top row and NumPad keys use the numeric keypad. Mouse button 2 and controller pedals still work. With mouse and keyboard, choosing a P2 key replaces Right Shift and Space. Choose **Default** to restore the previous controls. Esc pauses both players. Solo and LAN bindings are unchanged.
 
 Select **Start both**, then follow the on-screen instructions to enter **Link Play** on both sides. The shared-screen layout leaves dual-monitor and LAN play unchanged. Check both players' aim in **Input Test** after switching layouts.
 
@@ -68,7 +74,7 @@ Japanese mode uses the voice bank and movie audio on your own CBR2 World Ver. B 
 
 ## From a 4:3 CRT to a 4K display
 
-Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC8 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
+Go for the original **4:3** look with one of six CRT filters, or fill a modern screen with **16:9 Safe**. Turn on **HD HUD** and RC9 builds sharper interface elements from your own game textures as you play, preserving transparent edges.
 
 In solo play, choose **60, 90, 120 or 144 FPS** or try experimental **Unlimited**. Generated frames above 60 FPS keep motion smooth while the arcade simulation runs at its original 60 Hz. Switch on **Low Latency** and use the built-in meter to compare settings.
 
@@ -121,6 +127,8 @@ Open **CobraLauncher.exe**, pick a player card and start solo. The default contr
 
 Press **5 twice** to add the initial credits. On your first visit, choose **NO** when asked if you already have a card. At **Purchase**, press **5 twice more** to issue the virtual card. This uses arcade credits only. If you already have a card, select it in the launcher and follow the existing-card prompt instead.
 
+To insert a saved card manually, select it in the launcher and start solo. Press **F7** at the title screen before adding credits to stop automatic insertion. Press **F6** when you want to insert the card. F7 cannot remove a card already in use. After Game Over, wait for the game to eject it before pressing F6 again.
+
 ## Display and controls
 
 Start at 60 FPS. Higher output targets of 90, 120 and 144 FPS require sufficient GPU headroom and an appropriate display. Unlimited is experimental. The arcade simulation keeps its original timing. Low Latency and the latency display can help with tuning. Software timing does not measure the full delay to the screen.
@@ -131,7 +139,7 @@ With HD HUD enabled, the renderer builds higher-resolution versions of supported
 
 ## Keep your progress
 
-Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC8 has no public update feed.
+Use **Player Cards** to manage cards and backups. Before upgrading, close the game and launcher and make a separate backup of your cards folder, cobra.ini, launcher-presets.ini, cabinet.ini, sram.bin and any second-player data you use. Keep the old installation until you have verified your progress in the new one. RC9 has no public update feed.
 
 Share only the original release package. Your installed directory contains private game data. For bug reports include the RC number, Windows version, GPU and driver, display mode, refresh rate, input device, stage and steps to reproduce. Remove personal paths and never attach game data or saves.
 
