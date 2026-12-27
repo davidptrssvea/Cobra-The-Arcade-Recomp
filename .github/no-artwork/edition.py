@@ -54,6 +54,12 @@ def build(exe, repo, tag):
     launcher.mkdir(exist_ok=True)
     for n in ["Arcade.cs","CobraLan.cs","LanMenu.cs","build_launcher.ps1"]:
         shutil.copyfile(src/"launcher"/n, launcher/n)
+    script = launcher/"build_launcher.ps1"
+    text = script.read_text("utf-8-sig")
+    anchor = '$menu (Join-Path $root "Arcade.cs")'
+    check(text.count(anchor) == 1, "Review launcher compiler inputs")
+    script.write_text(text.replace(anchor,anchor+' (Join-Path $root "Pan.cs")'),encoding="utf-8-sig")
+    shutil.copyfile(HERE/"Pan.cs", launcher/"Pan.cs")
     code = patch_code((src/"launcher/Launcher.cs").read_bytes(), "launcher")
     check(b'Cobra No-Artwork' in code and b'Click to add your own image' in code, "Missing edition guard")
     (launcher/"Launcher.cs").write_bytes(code)
