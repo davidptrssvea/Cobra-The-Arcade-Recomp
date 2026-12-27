@@ -1,0 +1,18 @@
+[
+  [
+    "using Path = System.IO.Path;\n\nnamespace CbrLauncher\n{",
+    "using Path = System.IO.Path;\n\n[assembly: AssemblyProduct(\"Cobra No-Artwork\")]\nnamespace CbrLauncher\n{"
+  ],
+  [
+    "            shade.Background=fade;\n            UI.Box(this,34,101,1092,415,\"Transparent\",\"#3C365C\",18);\n            int id=store.Selected;\n            var state=store.State(id);",
+    "            shade.Background=fade;\n            UI.Box(this,34,101,1092,415,\"Transparent\",\"#3C365C\",18);\n            var promptTitle=UI.Label(this,\"Cobra The Arcade\",526,239,566,33,UI.White,UI.Display);\n            promptTitle.TextAlignment=TextAlignment.Center;\n            Action refresh=null;\n            var prompt=UI.Btn(this,\"Click to add your own image\",()=>Guard(()=>{SetPicture(false);refresh();}),620,302,380,54,UI.Panel2,UI.Mint,UI.Line,19);\n            refresh=()=>{\n                var image=CurrentPicture();\n                art.Background=new ImageBrush(image){Stretch=Stretch.UniformToFill};\n                promptTitle.Visibility=prompt.Visibility=(image==null||image==Cover)?Visibility.Visible:Visibility.Collapsed;\n            };\n            refresh();\n            int id=store.Selected;\n            var state=store.State(id);"
+  ],
+  [
+    "            UI.Btn(this,\"Practice\",Practice,237,448,152,47,\"#24233C\",UI.White,\"#524D72\",16,\"\\uE7C1\");\n            UI.Label(this,\"Quick Guide\",35,540,305,21,UI.White,UI.Bold);\n            UI.Btn(this,\"Artwork\",()=>Guard(()=>{SetPicture(false);art.Background=new ImageBrush(CurrentPicture()){Stretch=Stretch.UniformToFill};}),396,535,140,32,\"#201F36\",\"#DED5FA\",\"#494463\",14);\n            UI.Btn(this,\"Reset art\",()=>Guard(()=>{SetPicture(true);art.Background=new ImageBrush(CurrentPicture()){Stretch=Stretch.UniformToFill};}),548,535,144,32,\"#201F36\",\"#DED5FA\",\"#494463\",14);\n            var coffee=UI.Btn(this,\"\\u2615  Buy me a coffee\",()=>Guard(()=>{\n                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(",
+    "            UI.Btn(this,\"Practice\",Practice,237,448,152,47,\"#24233C\",UI.White,\"#524D72\",16,\"\\uE7C1\");\n            UI.Label(this,\"Quick Guide\",35,540,305,21,UI.White,UI.Bold);\n            UI.Btn(this,\"Artwork\",()=>Guard(()=>{SetPicture(false);refresh();}),396,535,140,32,\"#201F36\",\"#DED5FA\",\"#494463\",14);\n            UI.Btn(this,\"Reset art\",()=>Guard(()=>{SetPicture(true);refresh();}),548,535,144,32,\"#201F36\",\"#DED5FA\",\"#494463\",14);\n            var coffee=UI.Btn(this,\"\\u2615  Buy me a coffee\",()=>Guard(()=>{\n                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("
+  ],
+  [
+    "                        throw new InvalidDataException(\"Release mismatch: \"+n);\n                    if(Hash(dest)==hash)continue;\n                    var staged=Meta(r,n+\".new\");\n                    File.Delete(staged);",
+    "                        throw new InvalidDataException(\"Release mismatch: \"+n);\n                    if(Hash(dest)==hash)continue;\n                    if(n==Launcher && FileVersionInfo.GetVersionInfo(src).ProductName!=\"Cobra No-Artwork\")\n                        throw new InvalidDataException(\"A No-Artwork launcher is required.\");\n                    var staged=Meta(r,n+\".new\");\n                    File.Delete(staged);"
+  ]
+]
