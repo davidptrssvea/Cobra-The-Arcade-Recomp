@@ -8,6 +8,12 @@ Step out of cover, line up a Psycho-Gun shot and duck back just before the retur
 
 **4K · 144 FPS solo output · 21:9 Solo · Fullscreen split-screen · HD HUD · Virtual Psycho-Gun Cards**
 
+## Verifying Windows downloads
+
+Microsoft Defender SmartScreen may warn about a new or unsigned build. Download from [this project's Releases](https://github.com/davidptrssvea/Cobra-The-Arcade-Recomp/releases). In PowerShell, run `Get-FileHash .\YOUR-FILE -Algorithm SHA256` with the actual filename and compare it with the matching SHA-256 entry. If it differs, do not run the file.
+
+For files with a GitHub build attestation, use `gh attestation verify .\YOUR-FILE -R davidptrssvea/Cobra-The-Arcade-Recomp` and check the reported workflow and revision. Older releases may have checksums only. Neither check is a Windows publisher signature or a guarantee of safety.
+
 ## v0.2.0-rc9 | Local co-op keyboard pedals
 
 Open **Settings > Arcade setup > Local co-op pedals** to assign a keyboard key to each player. Save the settings before starting Two Players. This update requires both the RC9 launcher and the RC9 game executable. Install into a new folder and back up your cards and settings before upgrading.
